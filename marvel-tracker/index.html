@@ -189,7 +189,6 @@ function queueSave(){
   persistLocal();
   if(!cloudReady||cloudLoading||!user||!db)return;
   clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{try{await setDoc(doc(db,"users",user.uid,"data","watchlist"),{progress,updatedAt:new Date().toISOString()},{merge:true});toast("Progress synced");}catch(e){console.error(e);toast("Saved here; cloud sync failed");}},500);}
-}
 function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),1900);}
 function isDone(id){return progress[id]!==undefined?!!progress[id]:DEFAULT_WATCHED_IDS.has(id)}
 function render(){
