@@ -126,7 +126,7 @@ const POSTER_CACHE_KEY="marvel-tracker-poster-cache-v2";
 const posterCache=JSON.parse(localStorage.getItem(POSTER_CACHE_KEY)||"{}");
 const LOCAL_KEY="marvel-tracker-progress-v1";
 let progress=JSON.parse(localStorage.getItem(LOCAL_KEY)||"{}");
-["Iron Man","Doctor Strange","Avengers: Doomsday"].forEach(t=>{const m=movies.find(x=>x.title===t);if(m && progress[m.id]===undefined)progress[m.id]=true;});
+const DEFAULT_WATCHED_IDS=new Set(["m0","m13","m38"]); // Iron Man, Doctor Strange, Avengers: Doomsday
 let currentTab="movies",auth=null,db=null,user=null,cloudReady=false,cloudLoading=false,saveTimer=null;
 let GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,getFirestore,doc,getDoc,setDoc;
 const REGION_KEY="marvel-tracker-region-v1";
@@ -191,7 +191,7 @@ function queueSave(){
   clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{try{await setDoc(doc(db,"users",user.uid,"data","watchlist"),{progress,updatedAt:new Date().toISOString()},{merge:true});toast("Progress synced");}catch(e){console.error(e);toast("Saved here; cloud sync failed");}},500);}
 }
 function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),1900);}
-function isDone(id){return !!progress[id]}
+function isDone(id){return progress[id]!==undefined?!!progress[id]:DEFAULT_WATCHED_IDS.has(id)}
 function render(){
   const total=movies.length,done=movies.filter(m=>isDone(m.id)).length;
   const known=movies.filter(m=>m.runtime).reduce((a,m)=>a+m.runtime,0),watchedMinutes=movies.filter(m=>isDone(m.id)&&m.runtime).reduce((a,m)=>a+m.runtime,0);
