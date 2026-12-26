@@ -15,6 +15,30 @@ header{display:flex;align-items:center;justify-content:space-between;gap:14px;ma
 .section-head{display:flex;justify-content:space-between;align-items:end;margin:20px 0 11px}.section-head h2{font-size:18px;margin:0}.section-head span{color:var(--muted);font-size:12px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.movie{display:flex;gap:12px;align-items:center;background:linear-gradient(145deg,#141e30,#101725);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:136px;transition:.18s}.movie.done{border-color:#236747;background:linear-gradient(145deg,#11271f,#111c25)}.poster{flex:0 0 84px;height:126px;border-radius:8px;overflow:hidden;background:linear-gradient(150deg,var(--poster,#8f1d2c),#172033 78%);display:flex;align-items:center;justify-content:center;font-weight:950;font-size:18px;letter-spacing:-1px;color:#fff;box-shadow:inset 0 0 0 1px #ffffff26;position:relative}.poster img{width:100%;height:100%;object-fit:cover;display:block}.poster.loading{opacity:.78}.poster .poster-fallback{position:absolute;inset:0;display:grid;place-items:center}.info{min-width:0;flex:1}.phase{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:#f17d82;font-weight:800}.info h3{font-size:13px;line-height:1.3;margin:4px 0}.meta{font-size:11px;color:var(--muted)}.details{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pill{font-size:10px;color:#cbd5e1;background:#ffffff0b;border:1px solid #ffffff16;border-radius:999px;padding:3px 7px}.watch-link{display:inline-flex;align-items:center;gap:5px;margin-top:7px;color:#ffd1d2;text-decoration:none;font-size:11px;font-weight:750}.watch-link:hover{text-decoration:underline;color:#fff}.region{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px}.stat-sub{font-size:10px;color:var(--muted);margin-top:2px}.runtime-stat{font-size:19px!important}.check{width:28px;height:28px;flex:0 0 28px;border-radius:9px;border:1px solid #536078;background:#0d1422;color:transparent;display:grid;place-items:center;font-size:17px;font-weight:900}.done .check{background:#1c8b58;border-color:#1c8b58;color:white}.check:focus-visible,.btn:focus-visible,.tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .empty{padding:35px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--muted);grid-column:1/-1}.note{margin-top:24px;padding:15px 17px;background:#111827;border:1px solid var(--line);border-radius:13px;color:var(--muted);font-size:12px}.note strong{color:#e8edf6}.footer{margin-top:25px;text-align:center;color:#718096;font-size:11px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1c8b58;color:white;padding:10px 16px;border-radius:12px;box-shadow:0 8px 30px #0008;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);z-index:50;display:none;align-items:center;justify-content:center;padding:20px;opacity:0;transition:opacity .2s}
+.modal-backdrop.visible{display:flex;opacity:1}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;position:relative;transform:scale(.95);transition:transform .2s}
+.modal-backdrop.visible .modal{transform:scale(1)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 12px;border-bottom:1px solid var(--line)}
+.modal-title{font-size:20px;font-weight:700;margin:0}
+.modal-close{background:transparent;border:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px}
+.modal-close:hover{color:var(--text)}
+.modal-poster{width:120px;height:180px;border-radius:10px;overflow:hidden;background:var(--poster2,#172033);margin:20px auto 0;display:block;box-shadow:0 10px 30px rgba(0,0,0,0.5)}
+.modal-poster img{width:100%;height:100%;object-fit:cover}
+.modal-body{padding:20px}
+.meta-row{display:flex;gap:10px;margin-top:12px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.modal-desc{color:var(--muted);font-size:14px;line-height:1.6;margin-top:12px}
+.modal-actions{display:flex;gap:10px;margin-top:20px}
+.btn.modal-btn{flex:1;padding:10px}.btn.btn-primary-outline{border:1px solid var(--red);background:transparent;color:var(--red)}.btn.btn-primary-outline:hover{background:rgba(230,36,41,0.15)}
+.phase-section{margin:26px 0 0}
+.phase-section h3{font-size:16px;margin:0 0 12px;color:var(--text)}
+.phase-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.03)}
+.phase-row:last-child{border-bottom:none}
+.phase-info{display:flex;flex-direction:column;gap:2px}
+.phase-name{font-weight:700;color:var(--text)}
+.phase-count{font-size:11px;color:var(--muted)}
+.phase-bar{flex:1;height:8px;border-radius:10px;background:#ffffff0b;margin-left:16px;overflow:hidden}
+.phase-bar-fill{height:100%;background:linear-gradient(90deg,var(--red),var(--gold));border-radius:10px;width:0%;transition:width .3s}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:1fr 1fr}.stat:first-child{grid-column:1/-1}}
 @media(max-width:540px){.wrap{padding:15px 12px 50px}header{align-items:flex-start}.brand small{font-size:9px}.hero{padding:21px}.grid{grid-template-columns:1fr}.movie{min-height:136px}.filters{width:100%}.filters input{flex:1;min-width:130px}.filters select{flex:1;min-width:120px}.auth .user{display:none}}
 </style>
@@ -35,6 +59,10 @@ header{display:flex;align-items:center;justify-content:space-between;gap:14px;ma
     <div class="stat"><label>Remaining</label><strong id="remainingCount">36</strong></div><div class="stat"><label>Total movie runtime</label><strong class="runtime-stat" id="totalRuntime">—</strong><div class="stat-sub" id="runtimeSub">Known runtimes only</div></div>
   </div>
 </section>
+<section class="phase-section">
+  <h3>Phase Progress</h3>
+  <div id="phaseProgress"></div>
+</section>
 <div class="toolbar">
   <div class="tabs"><button class="tab active" data-tab="movies">Movies</button><button class="tab" data-tab="series">Series & specials</button></div>
   <div class="filters"><input id="search" type="search" placeholder="Search a title…"><select id="phaseFilter"><option value="all">All phases</option></select><select id="statusFilter"><option value="all">All statuses</option><option value="unwatched">Not watched</option><option value="watched">Watched</option></select><select class="region" id="region" aria-label="Streaming region"><option value="np">Nepal</option><option value="in">India</option><option value="us">United States</option><option value="gb">United Kingdom</option><option value="ca">Canada</option><option value="au">Australia</option></select></div>
@@ -45,6 +73,23 @@ header{display:flex;align-items:center;justify-content:space-between;gap:14px;ma
 <div class="footer">A fan-made personal watch tracker · Not affiliated with Marvel Studios or Disney.</div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modalTitle"></h2>
+      <button class="modal-close" id="modalClose">&times;</button>
+    </div>
+    <div class="modal-body">
+      <img class="modal-poster" id="modalPoster" alt="">
+      <div class="modal-meta" id="modalMeta"></div>
+      <p class="modal-desc" id="modalDesc"></p>
+      <div class="modal-actions">
+        <button class="btn modal-btn" id="modalWatchBtn"></button>
+        <a class="btn modal-btn" id="modalWatchLink" target="_blank" rel="noopener">▶ Find where to watch</a>
+      </div>
+    </div>
+  </div>
+</div>
 <script type="module">
 const movies = [
 ["Iron Man",2008,"Phase 1"],["The Incredible Hulk",2008,"Phase 1"],["Iron Man 2",2010,"Phase 1"],["Thor",2011,"Phase 1"],["Captain America: The First Avenger",2011,"Phase 1"],["The Avengers",2012,"Phase 1"],
@@ -226,7 +271,23 @@ function render(){
     if(!filtered.length)grid.innerHTML='<div class="empty">No series match your filters.</div>';
     filtered.forEach(s=>grid.append(seriesCard(s)));content.append(grid);
   }
+  renderPhaseProgress();
   loadVisiblePosters();
+}
+
+function renderPhaseProgress(){
+  const phases=["Phase 1","Phase 2","Phase 3","Phase 4","Phase 5","Phase 6"];
+  const container=document.getElementById("phaseProgress");
+  container.innerHTML="";
+  phases.forEach(phase=>{
+    const phaseMovies=movies.filter(m=>m.phase===phase);
+    const watched=phaseMovies.filter(m=>isDone(m.id)).length;
+    const total=phaseMovies.length;
+    const pct=total?Math.round(watched/total*100):0;
+    const row=document.createElement("div");row.className="phase-row";
+    row.innerHTML=`<div class="phase-info"><div class="phase-name">${phase}</div><div class="phase-count">${watched} of ${total}</div></div><div class="phase-bar"><div class="phase-bar-fill" style="width:${pct}%"></div></div>`;
+    container.appendChild(row);
+  });
 }
 
 const posterInFlight=new Set();
@@ -246,6 +307,33 @@ function applyPoster(el,src){
   if(!el.isConnected)return;if(el.querySelector("img"))return;const img=document.createElement("img");img.src=src;img.alt=el.dataset.posterTitle+" poster";img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";img.onerror=()=>img.remove();el.prepend(img);const fb=el.querySelector(".poster-fallback");if(fb)fb.style.display="none";
 }
 function formatMinutes(min){if(!min)return "TBA";const h=Math.floor(min/60),m=min%60;return h?`${h}h ${m}m`:`${m}m`;}
+function openModal(item){
+  const done=isDone(item.id);
+  const posterSrc=posterUrl(item.title,item.year);
+  document.getElementById("modalTitle").textContent=item.title;
+  const posterEl=document.getElementById("modalPoster");
+  posterEl.src=posterSrc||"";
+  posterEl.alt=item.title+" poster";
+  posterEl.style.display=posterSrc?"block":"none";
+  const parts=[item.year,item.phase||(item.id.startsWith("s")?"SERIES / SPECIAL":"")];
+  if(item.runtime)parts.push(formatMinutes(item.runtime));
+  else if(item.episodes)parts.push(item.episodes+" episodes");
+  document.getElementById("modalMeta").innerHTML=parts.map(p=>`<span>${p}</span>`).join(" · ");
+  const desc=item.description||"";
+  document.getElementById("modalDesc").textContent=desc;
+  document.getElementById("modalDesc").style.display=desc?"block":"none";
+  const watchBtn=document.getElementById("modalWatchBtn");
+  watchBtn.textContent=done?"Mark not watched":"Mark watched";
+  watchBtn.className="btn modal-btn"+(done?" btn-primary-outline":"");
+  watchBtn.onclick=(e)=>{e.stopPropagation();progress[item.id]=!isDone(item.id);persistLocal();queueSave();render();document.getElementById("modalWatchBtn").textContent=isDone(item.id)?"Mark not watched":"Mark watched";document.getElementById("modalWatchBtn").className="btn modal-btn"+(isDone(item.id)?" btn-primary-outline":"");};
+  document.getElementById("modalWatchLink").href=watchSearch(item.title);
+  document.getElementById("modalBackdrop").classList.add("visible");
+  document.body.style.overflow="hidden";
+}
+function closeModal(){
+  document.getElementById("modalBackdrop").classList.remove("visible");
+  document.body.style.overflow="";
+}
 function watchSearch(title){
   const region=regionSelect.value;
   if(region==="np") return `https://www.google.com/search?q=${encodeURIComponent(title+" watch online streaming Nepal Netflix Prime Video")}`;
@@ -257,18 +345,25 @@ function movieCard(m){
   const initials=m.title.split(/[\s:]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
   const runtime=m.runtime?formatMinutes(m.runtime):"Runtime TBA";
   card.innerHTML=`<div class="poster" data-poster-title="${m.title.replaceAll("&","&amp;").replaceAll("\"","&quot;")}" data-poster-year="${m.year}" aria-label="${m.title} poster"><span class="poster-fallback">${initials}</span></div><div class="info"><div class="phase">${m.phase}</div><h3>${m.title}</h3><div class="meta">${m.year} · ${isDone(m.id)?"Watched":"Not watched"}</div><div class="details"><span class="pill">⏱ ${runtime}</span><span class="pill">${m.year} release</span></div><a class="watch-link" href="${watchSearch(m.title)}" target="_blank" rel="noopener">▶ Find where to watch · ${watchLabel()}</a></div><button class="check" aria-label="${isDone(m.id)?"Mark not watched":"Mark watched"}" title="${isDone(m.id)?"Mark not watched":"Mark watched"}">${isDone(m.id)?"✓":"✓"}</button>`;
-  card.querySelector("button").addEventListener("click",()=>{progress[m.id]=!isDone(m.id);queueSave();render();});
+  const btn=card.querySelector("button");btn.addEventListener("click",(e)=>{e.stopPropagation();progress[m.id]=!isDone(m.id);queueSave();render();});
+  const link=card.querySelector(".watch-link");link.addEventListener("click",(e)=>e.stopPropagation());
+  card.addEventListener("click",()=>openModal(m));
   return card;
 }
 function seriesCard(s){
   const card=document.createElement("article");card.className="movie"+(isDone(s.id)?" done":"");
   const initials=s.title.split(/[\s:]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
   card.innerHTML=`<div class="poster" style="--poster:#35446b" data-poster-title="${s.title.replaceAll("&","&amp;").replaceAll("\"","&quot;")}" data-poster-year="${s.year}" aria-label="${s.title} poster"><span class="poster-fallback">${initials}</span></div><div class="info"><div class="phase">SERIES / SPECIAL</div><h3>${s.title}</h3><div class="meta">${s.year} · ${isDone(s.id)?"Watched":"Not watched"}</div><div class="details"><span class="pill">${s.episodes} episodes</span><span class="pill">~${s.episodeMinutes} min / episode</span></div><div class="meta">${s.description}</div><a class="watch-link" href="${watchSearch(s.title)}" target="_blank" rel="noopener">▶ Find where to watch · ${watchLabel()}</a></div><button class="check" aria-label="${isDone(s.id)?"Mark not watched":"Mark watched"}">${isDone(s.id)?"✓":"✓"}</button>`;
-  card.querySelector("button").addEventListener("click",()=>{progress[s.id]=!isDone(s.id);queueSave();render();});
+  const btn=card.querySelector("button");btn.addEventListener("click",(e)=>{e.stopPropagation();progress[s.id]=!isDone(s.id);queueSave();render();});
+  const link=card.querySelector(".watch-link");link.addEventListener("click",(e)=>e.stopPropagation());
+  card.addEventListener("click",()=>openModal(s));
   return card;
 }
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{currentTab=b.dataset.tab;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("phaseFilter").value="all";document.getElementById("statusFilter").value="all";render();}));
 ["search","phaseFilter","statusFilter"].forEach(id=>document.getElementById(id).addEventListener(id==="search"?"input":"change",render));
+document.getElementById("modalClose").addEventListener("click",closeModal);
+document.getElementById("modalBackdrop").addEventListener("click",(e)=>{if(e.target===document.getElementById("modalBackdrop"))closeModal();});
+document.addEventListener("keydown",(e)=>{if(e.key==="Escape")closeModal();});
 render();
 </script>
 </body>
