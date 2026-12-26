@@ -127,18 +127,19 @@ const posterCache=JSON.parse(localStorage.getItem(POSTER_CACHE_KEY)||"{}");
 const LOCAL_KEY="marvel-tracker-progress-v1";
 let progress=JSON.parse(localStorage.getItem(LOCAL_KEY)||"{}");
 ["Iron Man","Doctor Strange","Avengers: Doomsday"].forEach(t=>{const m=movies.find(x=>x.title===t);if(m && progress[m.id]===undefined)progress[m.id]=true;});
-let currentTab="movies",auth=null,db=null,user=null,cloudReady=false,saveTimer=null;
+let currentTab="movies",auth=null,db=null,user=null,cloudReady=false,cloudLoading=false,saveTimer=null;
 let GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,getFirestore,doc,getDoc,setDoc;
 const REGION_KEY="marvel-tracker-region-v1";
 const regionSelect=document.getElementById("region");
 regionSelect.value=localStorage.getItem(REGION_KEY)||"np";
 regionSelect.addEventListener("change",()=>{localStorage.setItem(REGION_KEY,regionSelect.value);render();});
 const firebaseConfig = {
-  // Paste your Firebase web app config here to enable Google account sync.
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyATfpGBFeYj0-CzFn5SC2MxzW87E89FqVk",
+  authDomain: "marvel-tracker-3d514.firebaseapp.com",
+  projectId: "marvel-tracker-3d514",
+  storageBucket: "marvel-tracker-3d514.firebasestorage.app",
+  messagingSenderId: "180876401428",
+  appId: "1:180876401428:web:0038862a81fce9e4ba8001"
 };
 const configured = firebaseConfig.apiKey!=="PASTE_API_KEY" && firebaseConfig.projectId!=="PASTE_PROJECT_ID";
 if(configured){
@@ -149,20 +150,33 @@ if(configured){
     ({GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}=authSdk);
     ({doc,getDoc,setDoc}=storeSdk);
     onAuthStateChanged(auth,async u=>{
-      user=u;
-      if(u){
-        const ref=doc(db,"users",u.uid,"data","watchlist");
-        const snap=await getDoc(ref);
-        if(snap.exists())progress={...progress,...(snap.data().progress||{})};
-        await persistLocal();cloudReady=true;
-        document.getElementById("userLabel").textContent=u.email||"Google account connected";
-        document.getElementById("googleBtn").textContent="Disconnect";
-        toast("Google sync connected");
-      }else{
-        cloudReady=false;document.getElementById("userLabel").textContent="Progress saved on this device";
-        document.getElementById("googleBtn").textContent="Connect Google sync";
+      try{
+        user=u;
+        if(u){
+          cloudLoading=true;
+          const ref=doc(db,"users",u.uid,"data","watchlist");
+          const snap=await getDoc(ref);
+          if(snap.exists()){
+            const cloudProgress=snap.data().progress||{};
+            // Local progress wins on conflicts; cloud fills gaps for new devices
+            progress={...cloudProgress,...progress};
+          }
+          await persistLocal();
+          cloudReady=true;cloudLoading=false;
+          document.getElementById("userLabel").textContent=u.email||"Google account connected";
+          document.getElementById("googleBtn").textContent="Disconnect";
+          toast("Google sync connected");
+        }else{
+          cloudReady=false;cloudLoading=false;
+          document.getElementById("userLabel").textContent="Progress saved on this device";
+          document.getElementById("googleBtn").textContent="Connect Google sync";
+        }
+        render();
+      }catch(e){
+        console.error(e);
+        cloudLoading=false;
+        toast("Cloud sync error; using local storage");
       }
-      render();
     });
   }catch(e){console.error(e);toast("Firebase setup needs checking");}
 }
@@ -173,7 +187,8 @@ document.getElementById("googleBtn").addEventListener("click",async()=>{
 function persistLocal(){localStorage.setItem(LOCAL_KEY,JSON.stringify(progress));}
 function queueSave(){
   persistLocal();
-  if(user&&db){clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{try{await setDoc(doc(db,"users",user.uid,"data","watchlist"),{progress,updatedAt:new Date().toISOString()},{merge:true});toast("Progress synced");}catch(e){console.error(e);toast("Saved here; cloud sync failed");}},500);}
+  if(!cloudReady||cloudLoading||!user||!db)return;
+  clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{try{await setDoc(doc(db,"users",user.uid,"data","watchlist"),{progress,updatedAt:new Date().toISOString()},{merge:true});toast("Progress synced");}catch(e){console.error(e);toast("Saved here; cloud sync failed");}},500);}
 }
 function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),1900);}
 function isDone(id){return !!progress[id]}
