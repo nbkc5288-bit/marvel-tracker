@@ -229,7 +229,7 @@ function loadVisiblePosters(){
   }
 }
 function applyPoster(el,src){
-  if(!el.isConnected)return;if(el.querySelector("img"))return;const img=document.createElement("img");img.src=src;img.alt=el.dataset.posterTitle+" poster";img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";img.onerror=()=>img.remove();el.prepend(img);
+  if(!el.isConnected)return;if(el.querySelector("img"))return;const img=document.createElement("img");img.src=src;img.alt=el.dataset.posterTitle+" poster";img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";img.onerror=()=>img.remove();el.prepend(img);const fb=el.querySelector(".poster-fallback");if(fb)fb.style.display="none";
 }
 function formatMinutes(min){if(!min)return "TBA";const h=Math.floor(min/60),m=min%60;return h?`${h}h ${m}m`:`${m}m`;}
 function watchSearch(title){
