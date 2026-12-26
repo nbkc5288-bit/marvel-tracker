@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>Marvel Tracker — Your MCU Journey</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111827;--panel2:#172033;--line:#293449;--muted:#9aa8bd;--text:#f4f7fb;--red:#e62429;--gold:#f5c451;--green:#39c784}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#29233b 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}.wrap{max-width:1100px;margin:auto;padding:24px 18px 70px}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:30px}.brand{display:flex;align-items:center;gap:12px}.logo{width:43px;height:43px;border-radius:12px;background:linear-gradient(145deg,#ff4148,#a70f22);display:grid;place-items:center;font-weight:950;letter-spacing:-2px;font-size:17px;box-shadow:0 8px 28px #e6242933}.brand strong{display:block;font-size:14px;letter-spacing:2px}.brand small{color:var(--muted);font-size:11px;letter-spacing:1.5px}.auth{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}.btn{border:1px solid var(--line);background:#1b263a;color:var(--text);border-radius:10px;padding:9px 13px;font-weight:650}.btn.primary{background:var(--red);border-color:var(--red)}.btn:hover{filter:brightness(1.12)}.user{font-size:12px;color:var(--muted)}
+.hero{padding:28px;border:1px solid #333047;border-radius:22px;background:linear-gradient(115deg,#191b2b,#141b2c 58%,#251522);box-shadow:0 20px 60px #0005}.eyebrow{color:#ff7378;text-transform:uppercase;letter-spacing:2.5px;font-weight:800;font-size:11px}.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:9px 0 10px;letter-spacing:-1.7px}.hero p{color:#bac5d6;margin:0;max-width:620px}.stats{display:grid;grid-template-columns:1.2fr repeat(2,.7fr);gap:12px;margin-top:23px}.stat{background:#ffffff0b;border:1px solid #ffffff13;border-radius:14px;padding:14px}.stat label{display:block;color:#aebbd0;text-transform:uppercase;font-size:10px;letter-spacing:1.5px}.stat strong{font-size:25px;display:block;margin-top:3px}.progress{height:8px;border-radius:10px;background:#ffffff1c;margin-top:10px;overflow:hidden}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#f34b51,#f6c65b);border-radius:10px;transition:width .25s}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:27px 0 16px;flex-wrap:wrap}.tabs{display:flex;gap:7px}.tab{border:1px solid var(--line);background:transparent;color:var(--muted);padding:9px 15px;border-radius:10px;font-weight:700}.tab.active{background:#2a1c29;border-color:#78323a;color:#fff}.filters{display:flex;gap:8px;flex-wrap:wrap}.filters input,.filters select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:145px;outline:none}.filters input{min-width:210px}
+.section-head{display:flex;justify-content:space-between;align-items:end;margin:20px 0 11px}.section-head h2{font-size:18px;margin:0}.section-head span{color:var(--muted);font-size:12px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.movie{display:flex;gap:12px;align-items:center;background:linear-gradient(145deg,#141e30,#101725);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:100px;transition:.18s}.movie.done{border-color:#236747;background:linear-gradient(145deg,#11271f,#111c25)}.poster{flex:0 0 68px;height:96px;border-radius:8px;overflow:hidden;background:linear-gradient(150deg,var(--poster,#8f1d2c),#172033 78%);display:flex;align-items:center;justify-content:center;font-weight:950;font-size:18px;letter-spacing:-1px;color:#fff;box-shadow:inset 0 0 0 1px #ffffff26;position:relative}.poster img{width:100%;height:100%;object-fit:cover;display:block}.poster.loading{opacity:.78}.poster .poster-fallback{position:absolute;inset:0;display:grid;place-items:center}.info{min-width:0;flex:1}.phase{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:#f17d82;font-weight:800}.info h3{font-size:13px;line-height:1.3;margin:4px 0}.meta{font-size:11px;color:var(--muted)}.details{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pill{font-size:10px;color:#cbd5e1;background:#ffffff0b;border:1px solid #ffffff16;border-radius:999px;padding:3px 7px}.watch-link{display:inline-flex;align-items:center;gap:5px;margin-top:7px;color:#ffd1d2;text-decoration:none;font-size:11px;font-weight:750}.watch-link:hover{text-decoration:underline;color:#fff}.region{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px}.stat-sub{font-size:10px;color:var(--muted);margin-top:2px}.runtime-stat{font-size:19px!important}.check{width:28px;height:28px;flex:0 0 28px;border-radius:9px;border:1px solid #536078;background:#0d1422;color:transparent;display:grid;place-items:center;font-size:17px;font-weight:900}.done .check{background:#1c8b58;border-color:#1c8b58;color:white}.check:focus-visible,.btn:focus-visible,.tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.empty{padding:35px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--muted);grid-column:1/-1}.note{margin-top:24px;padding:15px 17px;background:#111827;border:1px solid var(--line);border-radius:13px;color:var(--muted);font-size:12px}.note strong{color:#e8edf6}.footer{margin-top:25px;text-align:center;color:#718096;font-size:11px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1c8b58;color:white;padding:10px 16px;border-radius:12px;box-shadow:0 8px 30px #0008;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:1fr 1fr}.stat:first-child{grid-column:1/-1}}
+@media(max-width:540px){.wrap{padding:15px 12px 50px}header{align-items:flex-start}.brand small{font-size:9px}.hero{padding:21px}.grid{grid-template-columns:1fr}.movie{min-height:88px}.filters{width:100%}.filters input{flex:1;min-width:130px}.filters select{flex:1;min-width:120px}.auth .user{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><div class="logo">M</div><div><strong>MARVEL TRACKER</strong><small>YOUR MCU JOURNEY</small></div></div>
+  <div class="auth"><span class="user" id="userLabel">Progress saved on this device</span><button class="btn primary" id="googleBtn">Connect Google sync</button></div>
+</header>
+<section class="hero">
+  <div class="eyebrow">The watch begins here</div>
+  <h1>Your Marvel Universe.</h1>
+  <p>Your cinematic MCU companion. Track every movie and series, explore runtimes, and find where each title may be streaming in your selected country.</p>
+  <div class="stats">
+    <div class="stat"><label>Movie progress</label><strong id="progressText">3 / 39</strong><div class="progress"><span id="progressBar"></span></div></div>
+    <div class="stat"><label>Watched</label><strong id="watchedCount">3</strong></div>
+    <div class="stat"><label>Remaining</label><strong id="remainingCount">36</strong></div><div class="stat"><label>Total movie runtime</label><strong class="runtime-stat" id="totalRuntime">—</strong><div class="stat-sub" id="runtimeSub">Known runtimes only</div></div>
+  </div>
+</section>
+<div class="toolbar">
+  <div class="tabs"><button class="tab active" data-tab="movies">Movies</button><button class="tab" data-tab="series">Series & specials</button></div>
+  <div class="filters"><input id="search" type="search" placeholder="Search a title…"><select id="phaseFilter"><option value="all">All phases</option></select><select id="statusFilter"><option value="all">All statuses</option><option value="unwatched">Not watched</option><option value="watched">Watched</option></select><select class="region" id="region" aria-label="Streaming region"><option value="np">Nepal</option><option value="in">India</option><option value="us">United States</option><option value="gb">United Kingdom</option><option value="ca">Canada</option><option value="au">Australia</option></select></div>
+</div>
+<div id="content"></div>
+<div class="note"><strong>Movie artwork:</strong> Posters load automatically from Wikipedia image thumbnails when online; if a title has no available image, its initials remain as a fallback.
+<br><br><strong>Streaming availability:</strong> Select your country, then use “Find where to watch” to check current subscription, rental and purchase options. Catalogues change frequently; these links open a live provider search rather than claiming a title is definitely included. Nepal uses a country-specific web search because major streaming availability aggregators have limited Nepal coverage.<br><br><strong>Sync note:</strong> Progress saves automatically on this device. Google sync still requires the Firebase setup in README; use the same Google account on both devices once configured.</div>
+<div class="footer">A fan-made personal watch tracker · Not affiliated with Marvel Studios or Disney.</div>
+</div>
+<div class="toast" id="toast"></div>
+<script type="module">
+const movies = [
+["Iron Man",2008,"Phase 1"],["The Incredible Hulk",2008,"Phase 1"],["Iron Man 2",2010,"Phase 1"],["Thor",2011,"Phase 1"],["Captain America: The First Avenger",2011,"Phase 1"],["The Avengers",2012,"Phase 1"],
+["Iron Man 3",2013,"Phase 2"],["Thor: The Dark World",2013,"Phase 2"],["Captain America: The Winter Soldier",2014,"Phase 2"],["Guardians of the Galaxy",2014,"Phase 2"],["Avengers: Age of Ultron",2015,"Phase 2"],["Ant-Man",2015,"Phase 2"],
+["Captain America: Civil War",2016,"Phase 3"],["Doctor Strange",2016,"Phase 3"],["Guardians of the Galaxy Vol. 2",2017,"Phase 3"],["Spider-Man: Homecoming",2017,"Phase 3"],["Thor: Ragnarok",2017,"Phase 3"],["Black Panther",2018,"Phase 3"],["Avengers: Infinity War",2018,"Phase 3"],["Ant-Man and the Wasp",2018,"Phase 3"],["Captain Marvel",2019,"Phase 3"],["Avengers: Endgame",2019,"Phase 3"],["Spider-Man: Far From Home",2019,"Phase 3"],
+["Black Widow",2021,"Phase 4"],["Shang-Chi and the Legend of the Ten Rings",2021,"Phase 4"],["Eternals",2021,"Phase 4"],["Spider-Man: No Way Home",2021,"Phase 4"],["Doctor Strange in the Multiverse of Madness",2022,"Phase 4"],["Thor: Love and Thunder",2022,"Phase 4"],["Black Panther: Wakanda Forever",2022,"Phase 4"],
+["Ant-Man and the Wasp: Quantumania",2023,"Phase 5"],["Guardians of the Galaxy Vol. 3",2023,"Phase 5"],["The Marvels",2023,"Phase 5"],["Deadpool & Wolverine",2024,"Phase 5"],["Captain America: Brave New World",2025,"Phase 5"],["Thunderbolts*",2025,"Phase 5"],
+["The Fantastic Four: First Steps",2025,"Phase 6"],["Spider-Man: Brand New Day",2026,"Phase 6"],["Avengers: Doomsday",2026,"Phase 6"]
+].map((x,i)=>({id:"m"+i,title:x[0],year:x[1],phase:x[2]}));
+const runtimes=[126,112,124,115,124,143,130,112,136,122,141,117,147,115,136,133,130,134,149,118,125,181,129,134,156,132,148,126,126,161,119,150,105,127,118,133,130,null,null];
+movies.forEach((m,i)=>m.runtime=runtimes[i]);
+const series = [
+["WandaVision","2021","Very useful before Doctor Strange in the Multiverse of Madness."],
+["The Falcon and the Winter Soldier","2021","Follows Sam Wilson and the next Captain America."],
+["Loki — Season 1","2021","Key multiverse and timeline story."],
+["What If...?","2021–2024","Animated alternate-universe stories."],
+["Hawkeye","2021","Continues the story of Clint Barton."],
+["Moon Knight","2022","A supernatural corner of the MCU."],
+["Ms. Marvel","2022","Useful background for The Marvels."],
+["She-Hulk: Attorney at Law","2022","More MCU character and world-building."],
+["Secret Invasion","2023","Continues the Skrull storyline."],
+["Loki — Season 2","2023","Important continuation of Loki's multiverse story."],
+["Echo","2024","Street-level story connected to Daredevil."],
+["Agatha All Along","2024","Continues threads from WandaVision."],
+["Your Friendly Neighborhood Spider-Man","2025","Animated alternate Spider-Man story."],
+["Daredevil: Born Again","2025","Street-level Marvel story."],
+["The Guardians of the Galaxy Holiday Special","2022","Short special between Guardians films."]
+].map((x,i)=>({id:"s"+i,title:x[0],year:x[1],description:x[2]}));
+const seriesInfo=[[9,35],[6,48],[6,48],[26,30],[6,45],[6,50],[6,45],[9,30],[6,45],[6,48],[5,40],[9,40],[10,25],[9,45],[1,42]];
+series.forEach((s,i)=>{s.episodes=seriesInfo[i][0];s.episodeMinutes=seriesInfo[i][1];});
+
+const POSTER_CACHE_KEY="marvel-tracker-poster-cache-v1";
+const posterCache=JSON.parse(localStorage.getItem(POSTER_CACHE_KEY)||"{}");
+const LOCAL_KEY="marvel-tracker-progress-v1";
+let progress=JSON.parse(localStorage.getItem(LOCAL_KEY)||"{}");
+["Iron Man","Doctor Strange","Avengers: Doomsday"].forEach(t=>{const m=movies.find(x=>x.title===t);if(m && progress[m.id]===undefined)progress[m.id]=true;});
+let currentTab="movies",auth=null,db=null,user=null,cloudReady=false,saveTimer=null;
+let GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,getFirestore,doc,getDoc,setDoc;
+const REGION_KEY="marvel-tracker-region-v1";
+const regionSelect=document.getElementById("region");
+regionSelect.value=localStorage.getItem(REGION_KEY)||"np";
+regionSelect.addEventListener("change",()=>{localStorage.setItem(REGION_KEY,regionSelect.value);render();});
+const firebaseConfig = {
+  // Paste your Firebase web app config here to enable Google account sync.
+  apiKey: "PASTE_API_KEY",
+  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
+  projectId: "PASTE_PROJECT_ID",
+  appId: "PASTE_APP_ID"
+};
+const configured = firebaseConfig.apiKey!=="PASTE_API_KEY" && firebaseConfig.projectId!=="PASTE_PROJECT_ID";
+if(configured){
+  try{
+    const [appSdk,authSdk,storeSdk]=await Promise.all([import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")]);
+    const app=appSdk.initializeApp(firebaseConfig);
+    auth=authSdk.getAuth(app);db=storeSdk.getFirestore(app);
+    ({GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}=authSdk);
+    ({doc,getDoc,setDoc}=storeSdk);
+    onAuthStateChanged(auth,async u=>{
+      user=u;
+      if(u){
+        const ref=doc(db,"users",u.uid,"data","watchlist");
+        const snap=await getDoc(ref);
+        if(snap.exists())progress={...progress,...(snap.data().progress||{})};
+        await persistLocal();cloudReady=true;
+        document.getElementById("userLabel").textContent=u.email||"Google account connected";
+        document.getElementById("googleBtn").textContent="Disconnect";
+        toast("Google sync connected");
+      }else{
+        cloudReady=false;document.getElementById("userLabel").textContent="Progress saved on this device";
+        document.getElementById("googleBtn").textContent="Connect Google sync";
+      }
+      render();
+    });
+  }catch(e){console.error(e);toast("Firebase setup needs checking");}
+}
+document.getElementById("googleBtn").addEventListener("click",async()=>{
+  if(!configured){alert("Google sync is not configured yet. Follow the Firebase setup steps in README.md, then add your Firebase web config to this page.");return;}
+  try{if(user)await signOut(auth);else await signInWithPopup(auth,new GoogleAuthProvider());}catch(e){alert("Google sign-in error: "+e.message);}
+});
+function persistLocal(){localStorage.setItem(LOCAL_KEY,JSON.stringify(progress));}
+function queueSave(){
+  persistLocal();
+  if(user&&db){clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{try{await setDoc(doc(db,"users",user.uid,"data","watchlist"),{progress,updatedAt:new Date().toISOString()},{merge:true});toast("Progress synced");}catch(e){console.error(e);toast("Saved here; cloud sync failed");}},500);}
+}
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),1900);}
+function isDone(id){return !!progress[id]}
+function render(){
+  const total=movies.length,done=movies.filter(m=>isDone(m.id)).length;
+  const known=movies.filter(m=>m.runtime).reduce((a,m)=>a+m.runtime,0),watchedMinutes=movies.filter(m=>isDone(m.id)&&m.runtime).reduce((a,m)=>a+m.runtime,0);
+  document.getElementById("totalRuntime").textContent=formatMinutes(known);
+  document.getElementById("runtimeSub").textContent=`${formatMinutes(watchedMinutes)} watched · ${formatMinutes(known-watchedMinutes)} remaining · excludes titles without confirmed runtime`;
+  document.getElementById("progressText").textContent=`${done} / ${total}`;
+  document.getElementById("watchedCount").textContent=done;
+  document.getElementById("remainingCount").textContent=total-done;
+  document.getElementById("progressBar").style.width=(done/total*100)+"%";
+  const phaseSel=document.getElementById("phaseFilter");
+  const old=phaseSel.value;
+  if(currentTab==="movies"){
+    phaseSel.innerHTML='<option value="all">All phases</option>'+[...new Set(movies.map(m=>m.phase))].map(p=>`<option>${p}</option>`).join("");
+  }else{phaseSel.innerHTML='<option value="all">All categories</option>';}
+  if([...phaseSel.options].some(o=>o.value===old))phaseSel.value=old;
+  const q=document.getElementById("search").value.toLowerCase(),phase=phaseSel.value,status=document.getElementById("statusFilter").value;
+  const content=document.getElementById("content");
+  if(currentTab==="movies"){
+    const filtered=movies.filter(m=>(m.title+" "+m.year+" "+m.phase).toLowerCase().includes(q)&&(phase==="all"||m.phase===phase)&&(status==="all"||(status==="watched"?isDone(m.id):!isDone(m.id))));
+    content.innerHTML="";
+    const groups=[...new Set(filtered.map(m=>m.phase))];
+    if(!filtered.length){content.innerHTML='<div class="empty">No movies match your filters.</div>';return;}
+    groups.forEach(p=>{
+      const group=filtered.filter(m=>m.phase===p),head=document.createElement("div");head.className="section-head";
+      head.innerHTML=`<h2>${p}</h2><span>${group.filter(m=>isDone(m.id)).length} of ${group.length} shown watched</span>`;content.append(head);
+      const grid=document.createElement("div");grid.className="grid";
+      group.forEach(m=>grid.append(movieCard(m)));content.append(grid);
+    });
+  }else{
+    const filtered=series.filter(s=>(s.title+" "+s.year+" "+s.description).toLowerCase().includes(q)&&(status==="all"||(status==="watched"?isDone(s.id):!isDone(s.id))));
+    content.innerHTML='<div class="section-head"><h2>Series & specials</h2><span>Optional extended viewing</span></div>';
+    const grid=document.createElement("div");grid.className="grid";
+    if(!filtered.length)grid.innerHTML='<div class="empty">No series match your filters.</div>';
+    filtered.forEach(s=>grid.append(seriesCard(s)));content.append(grid);
+  }
+  loadVisiblePosters();
+}
+
+const posterInFlight=new Set();
+async function loadVisiblePosters(){
+  const nodes=[...document.querySelectorAll(".poster[data-poster-title]")];
+  for(const el of nodes){
+    const title=el.dataset.posterTitle,year=el.dataset.posterYear,key=title+"|"+year;
+    if(posterCache[key]){applyPoster(el,posterCache[key]);continue;}
+    if(posterInFlight.has(key))continue;
+    posterInFlight.add(key);el.classList.add("loading");
+    try{
+      const query=encodeURIComponent(`${title} ${year} film poster`);
+      const url=`https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${query}&gsrnamespace=0&gsrlimit=6&prop=pageimages&piprop=thumbnail&pithumbsize=420&format=json&origin=*`;
+      const response=await fetch(url);if(!response.ok)throw new Error("Poster lookup failed");
+      const data=await response.json();const pages=Object.values(data.query?.pages||{});
+      const best=pages.find(p=>p.thumbnail?.source&&p.title.toLowerCase().includes(title.toLowerCase()))||pages.find(p=>p.thumbnail?.source);
+      if(best?.thumbnail?.source){posterCache[key]=best.thumbnail.source;localStorage.setItem(POSTER_CACHE_KEY,JSON.stringify(posterCache));applyPoster(el,best.thumbnail.source);}
+    }catch(e){console.info("Poster unavailable for",title);}
+    finally{posterInFlight.delete(key);el.classList.remove("loading");}
+  }
+}
+function applyPoster(el,src){
+  if(!el.isConnected)return;const img=document.createElement("img");img.src=src;img.alt=el.dataset.posterTitle+" poster";img.loading="lazy";img.referrerPolicy="no-referrer";img.onerror=()=>img.remove();el.prepend(img);
+}
+function formatMinutes(min){if(!min)return "TBA";const h=Math.floor(min/60),m=min%60;return h?`${h}h ${m}m`:`${m}m`;}
+function watchSearch(title){
+  const region=regionSelect.value;
+  if(region==="np") return `https://www.google.com/search?q=${encodeURIComponent(title+" watch online streaming Nepal Netflix Prime Video")}`;
+  return `https://www.justwatch.com/${region}/search?q=${encodeURIComponent(title)}`;
+}
+function watchLabel(){return regionSelect.options[regionSelect.selectedIndex].text;}
+function movieCard(m){
+  const card=document.createElement("article");card.className="movie"+(isDone(m.id)?" done":"");
+  const initials=m.title.split(/[\s:]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+  const runtime=m.runtime?formatMinutes(m.runtime):"Runtime TBA";
+  card.innerHTML=`<div class="poster" data-poster-title="${m.title.replaceAll("&","&amp;").replaceAll("\"","&quot;")}" data-poster-year="${m.year}" aria-label="${m.title} poster"><span class="poster-fallback">${initials}</span></div><div class="info"><div class="phase">${m.phase}</div><h3>${m.title}</h3><div class="meta">${m.year} · ${isDone(m.id)?"Watched":"Not watched"}</div><div class="details"><span class="pill">⏱ ${runtime}</span><span class="pill">${m.year} release</span></div><a class="watch-link" href="${watchSearch(m.title)}" target="_blank" rel="noopener">▶ Find where to watch · ${watchLabel()}</a></div><button class="check" aria-label="${isDone(m.id)?"Mark not watched":"Mark watched"}" title="${isDone(m.id)?"Mark not watched":"Mark watched"}">${isDone(m.id)?"✓":"✓"}</button>`;
+  card.querySelector("button").addEventListener("click",()=>{progress[m.id]=!isDone(m.id);queueSave();render();});
+  return card;
+}
+function seriesCard(s){
+  const card=document.createElement("article");card.className="movie"+(isDone(s.id)?" done":"");
+  const initials=s.title.split(/[\s:]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+  card.innerHTML=`<div class="poster" style="--poster:#35446b" data-poster-title="${s.title.replaceAll("&","&amp;").replaceAll("\"","&quot;")}" data-poster-year="${s.year}" aria-label="${s.title} poster"><span class="poster-fallback">${initials}</span></div><div class="info"><div class="phase">SERIES / SPECIAL</div><h3>${s.title}</h3><div class="meta">${s.year} · ${isDone(s.id)?"Watched":"Not watched"}</div><div class="details"><span class="pill">${s.episodes} episodes</span><span class="pill">~${s.episodeMinutes} min / episode</span></div><div class="meta">${s.description}</div><a class="watch-link" href="${watchSearch(s.title)}" target="_blank" rel="noopener">▶ Find where to watch · ${watchLabel()}</a></div><button class="check" aria-label="${isDone(s.id)?"Mark not watched":"Mark watched"}">${isDone(s.id)?"✓":"✓"}</button>`;
+  card.querySelector("button").addEventListener("click",()=>{progress[s.id]=!isDone(s.id);queueSave();render();});
+  return card;
+}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{currentTab=b.dataset.tab;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("phaseFilter").value="all";document.getElementById("statusFilter").value="all";render();}));
+["search","phaseFilter","statusFilter"].forEach(id=>document.getElementById(id).addEventListener(id==="search"?"input":"change",render));
+render();
+</script>
+</body>
+</html>
