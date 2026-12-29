@@ -1,6 +1,7 @@
 {
   "version": 2,
   "routes": [
+    { "src": "/watchlist-sync\\.mjs$", "dest": "/marvel-tracker/watchlist-sync.mjs" },
     { "src": "/(.*)", "dest": "/marvel-tracker/index.html" }
   ]
 }
