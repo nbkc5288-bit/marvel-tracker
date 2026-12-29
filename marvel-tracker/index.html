@@ -54,9 +54,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:14px;ma
   <h1>Your Marvel Universe.</h1>
   <p>Your cinematic MCU companion. Track every movie and series, explore runtimes, and find where each title may be streaming in your selected country.</p>
   <div class="stats">
-    <div class="stat"><label>Movie progress</label><strong id="progressText">3 / 39</strong><div class="progress"><span id="progressBar"></span></div></div>
-    <div class="stat"><label>Watched</label><strong id="watchedCount">3</strong></div>
-    <div class="stat"><label>Remaining</label><strong id="remainingCount">36</strong></div><div class="stat"><label>Total movie runtime</label><strong class="runtime-stat" id="totalRuntime">—</strong><div class="stat-sub" id="runtimeSub">Known runtimes only</div></div>
+    <div class="stat"><label>Movie progress</label><strong id="progressText">0 / 39</strong><div class="progress"><span id="progressBar"></span></div></div>
+    <div class="stat"><label>Watched</label><strong id="watchedCount">0</strong></div>
+    <div class="stat"><label>Remaining</label><strong id="remainingCount">39</strong></div><div class="stat"><label>Total movie runtime</label><strong class="runtime-stat" id="totalRuntime">—</strong><div class="stat-sub" id="runtimeSub">Known runtimes only</div></div>
   </div>
 </section>
 <section class="phase-section">
@@ -91,6 +91,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:14px;ma
   </div>
 </div>
 <script type="module">
+import { WatchlistSync } from "./watchlist-sync.mjs";
 const movies = [
 ["Iron Man",2008,"Phase 1"],["The Incredible Hulk",2008,"Phase 1"],["Iron Man 2",2010,"Phase 1"],["Thor",2011,"Phase 1"],["Captain America: The First Avenger",2011,"Phase 1"],["The Avengers",2012,"Phase 1"],
 ["Iron Man 3",2013,"Phase 2"],["Thor: The Dark World",2013,"Phase 2"],["Captain America: The Winter Soldier",2014,"Phase 2"],["Guardians of the Galaxy",2014,"Phase 2"],["Avengers: Age of Ultron",2015,"Phase 2"],["Ant-Man",2015,"Phase 2"],
@@ -171,9 +172,10 @@ const POSTER_CACHE_KEY="marvel-tracker-poster-cache-v2";
 const posterCache=JSON.parse(localStorage.getItem(POSTER_CACHE_KEY)||"{}");
 const LOCAL_KEY="marvel-tracker-progress-v1";
 let progress=JSON.parse(localStorage.getItem(LOCAL_KEY)||"{}");
-const DEFAULT_WATCHED_IDS=new Set(["m0","m13","m38"]); // Iron Man, Doctor Strange, Avengers: Doomsday
-let currentTab="movies",auth=null,db=null,user=null,cloudReady=false,cloudLoading=false,saveTimer=null;
-let GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,getFirestore,doc,getDoc,setDoc;
+const DEFAULT_WATCHED_IDS=[];
+let currentTab="movies",auth=null,db=null,user=null,cloudReady=false,cloudLoading=false,watchlistUnsub=null;
+let GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,getFirestore,doc,getDoc,setDoc,onSnapshot;
+let watchlistSync=null;
 const REGION_KEY="marvel-tracker-region-v1";
 const regionSelect=document.getElementById("region");
 regionSelect.value=localStorage.getItem(REGION_KEY)||"np";
@@ -193,30 +195,74 @@ if(configured){
     const app=appSdk.initializeApp(firebaseConfig);
     auth=authSdk.getAuth(app);db=storeSdk.getFirestore(app);
     ({GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}=authSdk);
-    ({doc,getDoc,setDoc}=storeSdk);
+    ({doc,getDoc,setDoc,onSnapshot}=storeSdk);
+    watchlistSync=new WatchlistSync({
+      storage:localStorage,
+      write:(uid,changes)=>setDoc(doc(db,"users",uid,"data","watchlist"),{progress:changes,updatedAt:new Date().toISOString()},{merge:true}),
+      onError:e=>{console.error(e);toast("Saved here; cloud sync pending");}
+    });
     onAuthStateChanged(auth,async u=>{
       try{
+        const previousUser=user;
+        const previousProgress=progress;
+        const accountChanged=(previousUser?previousUser.uid:null)!==(u?u.uid:null);
+        if(accountChanged){
+          if(previousUser)watchlistSync.saveLocalProgress(previousUser.uid,progress);
+          progress={};
+          render();
+        }
+        cloudReady=false;
         user=u;
+        watchlistSync.setUser(u?u.uid:null);
         if(u){
           cloudLoading=true;
           const ref=doc(db,"users",u.uid,"data","watchlist");
-          const snap=await getDoc(ref);
-          if(snap.exists()){
-            const cloudProgress=snap.data().progress||{};
-            // Local progress wins on conflicts; cloud fills gaps for new devices
-            progress={...cloudProgress,...progress};
-          }
-          await persistLocal();
-          cloudReady=true;cloudLoading=false;
-          document.getElementById("userLabel").textContent=u.email||"Google account connected";
-          document.getElementById("googleBtn").textContent="Disconnect";
-          toast("Google sync connected");
+          // Clean up any previous listener
+          if(watchlistUnsub){watchlistUnsub();watchlistUnsub=null;}
+          // Real-time listener: cloud is source of truth
+          watchlistUnsub=onSnapshot(ref,{includeMetadataChanges:true},async(snap)=>{
+            try{
+              if(!user||user.uid!==u.uid)return;
+              const cloudData=snap.exists()?snap.data():{};
+              const serverProgress=watchlistSync.applyServerSnapshot(u.uid,{
+                documentExists:snap.exists(),
+                progress:cloudData.progress,
+                localProgress:accountChanged?previousProgress:progress,
+                fromCache:snap.metadata.fromCache,
+                hasPendingWrites:snap.metadata.hasPendingWrites
+              });
+              if(serverProgress===null){
+                cloudReady=false;
+                cloudLoading=true;
+                return;
+              }
+              progress=serverProgress;
+              persistLocal();
+              cloudReady=true;cloudLoading=false;
+              void watchlistSync.flush();
+              document.getElementById("userLabel").textContent=u.email||"Google account connected";
+              document.getElementById("googleBtn").textContent="Disconnect";
+              toast("Google sync connected");
+              render();
+            }catch(e){
+              console.error(e);
+              cloudLoading=false;
+              toast("Cloud sync error; using local storage");
+            }
+          },(err)=>{
+            console.error(err);
+            cloudReady=false;
+            cloudLoading=false;
+            toast("Cloud sync error; using local storage");
+          });
         }else{
+          // Sign out — clean up listener
+          if(watchlistUnsub){watchlistUnsub();watchlistUnsub=null;}
           cloudReady=false;cloudLoading=false;
           document.getElementById("userLabel").textContent="Progress saved on this device";
           document.getElementById("googleBtn").textContent="Connect Google sync";
+          render();
         }
-        render();
       }catch(e){
         console.error(e);
         cloudLoading=false;
@@ -229,13 +275,18 @@ document.getElementById("googleBtn").addEventListener("click",async()=>{
   if(!configured){alert("Google sync is not configured yet. Follow the Firebase setup steps in README.md, then add your Firebase web config to this page.");return;}
   try{if(user)await signOut(auth);else await signInWithPopup(auth,new GoogleAuthProvider());}catch(e){alert("Google sign-in error: "+e.message);}
 });
-function persistLocal(){localStorage.setItem(LOCAL_KEY,JSON.stringify(progress));}
-function queueSave(){
+function persistLocal(){
+  localStorage.setItem(LOCAL_KEY,JSON.stringify(progress));
+  if(user&&watchlistSync)watchlistSync.saveLocalProgress(user.uid,progress);
+}
+function queueSave(id){
   persistLocal();
-  if(!cloudReady||cloudLoading||!user||!db)return;
-  clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{try{await setDoc(doc(db,"users",user.uid,"data","watchlist"),{progress,updatedAt:new Date().toISOString()},{merge:true});toast("Progress synced");}catch(e){console.error(e);toast("Saved here; cloud sync failed");}},500);}
+  if(!user||!db||!watchlistSync)return;
+  watchlistSync.recordChange(id,progress[id]);
+  if(cloudReady&&!cloudLoading)void watchlistSync.flush();
+}
 function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),1900);}
-function isDone(id){return progress[id]!==undefined?!!progress[id]:DEFAULT_WATCHED_IDS.has(id)}
+function isDone(id){return progress[id]!==undefined?!!progress[id]:DEFAULT_WATCHED_IDS.includes(id)}
 function render(){
   const total=movies.length,done=movies.filter(m=>isDone(m.id)).length;
   const known=movies.filter(m=>m.runtime).reduce((a,m)=>a+m.runtime,0),watchedMinutes=movies.filter(m=>isDone(m.id)&&m.runtime).reduce((a,m)=>a+m.runtime,0);
@@ -325,7 +376,7 @@ function openModal(item){
   const watchBtn=document.getElementById("modalWatchBtn");
   watchBtn.textContent=done?"Mark not watched":"Mark watched";
   watchBtn.className="btn modal-btn"+(done?" btn-primary-outline":"");
-  watchBtn.onclick=(e)=>{e.stopPropagation();progress[item.id]=!isDone(item.id);persistLocal();queueSave();render();document.getElementById("modalWatchBtn").textContent=isDone(item.id)?"Mark not watched":"Mark watched";document.getElementById("modalWatchBtn").className="btn modal-btn"+(isDone(item.id)?" btn-primary-outline":"");};
+  watchBtn.onclick=(e)=>{e.stopPropagation();progress[item.id]=!isDone(item.id);persistLocal();queueSave(item.id);render();document.getElementById("modalWatchBtn").textContent=isDone(item.id)?"Mark not watched":"Mark watched";document.getElementById("modalWatchBtn").className="btn modal-btn"+(isDone(item.id)?" btn-primary-outline":"");};
   document.getElementById("modalWatchLink").href=watchSearch(item.title);
   document.getElementById("modalBackdrop").classList.add("visible");
   document.body.style.overflow="hidden";
@@ -345,7 +396,7 @@ function movieCard(m){
   const initials=m.title.split(/[\s:]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
   const runtime=m.runtime?formatMinutes(m.runtime):"Runtime TBA";
   card.innerHTML=`<div class="poster" data-poster-title="${m.title.replaceAll("&","&amp;").replaceAll("\"","&quot;")}" data-poster-year="${m.year}" aria-label="${m.title} poster"><span class="poster-fallback">${initials}</span></div><div class="info"><div class="phase">${m.phase}</div><h3>${m.title}</h3><div class="meta">${m.year} · ${isDone(m.id)?"Watched":"Not watched"}</div><div class="details"><span class="pill">⏱ ${runtime}</span><span class="pill">${m.year} release</span></div><a class="watch-link" href="${watchSearch(m.title)}" target="_blank" rel="noopener">▶ Find where to watch · ${watchLabel()}</a></div><button class="check" aria-label="${isDone(m.id)?"Mark not watched":"Mark watched"}" title="${isDone(m.id)?"Mark not watched":"Mark watched"}">${isDone(m.id)?"✓":"✓"}</button>`;
-  const btn=card.querySelector("button");btn.addEventListener("click",(e)=>{e.stopPropagation();progress[m.id]=!isDone(m.id);queueSave();render();});
+  const btn=card.querySelector("button");btn.addEventListener("click",(e)=>{e.stopPropagation();progress[m.id]=!isDone(m.id);queueSave(m.id);render();});
   const link=card.querySelector(".watch-link");link.addEventListener("click",(e)=>e.stopPropagation());
   card.addEventListener("click",()=>openModal(m));
   return card;
@@ -354,7 +405,7 @@ function seriesCard(s){
   const card=document.createElement("article");card.className="movie"+(isDone(s.id)?" done":"");
   const initials=s.title.split(/[\s:]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
   card.innerHTML=`<div class="poster" style="--poster:#35446b" data-poster-title="${s.title.replaceAll("&","&amp;").replaceAll("\"","&quot;")}" data-poster-year="${s.year}" aria-label="${s.title} poster"><span class="poster-fallback">${initials}</span></div><div class="info"><div class="phase">SERIES / SPECIAL</div><h3>${s.title}</h3><div class="meta">${s.year} · ${isDone(s.id)?"Watched":"Not watched"}</div><div class="details"><span class="pill">${s.episodes} episodes</span><span class="pill">~${s.episodeMinutes} min / episode</span></div><div class="meta">${s.description}</div><a class="watch-link" href="${watchSearch(s.title)}" target="_blank" rel="noopener">▶ Find where to watch · ${watchLabel()}</a></div><button class="check" aria-label="${isDone(s.id)?"Mark not watched":"Mark watched"}">${isDone(s.id)?"✓":"✓"}</button>`;
-  const btn=card.querySelector("button");btn.addEventListener("click",(e)=>{e.stopPropagation();progress[s.id]=!isDone(s.id);queueSave();render();});
+  const btn=card.querySelector("button");btn.addEventListener("click",(e)=>{e.stopPropagation();progress[s.id]=!isDone(s.id);queueSave(s.id);render();});
   const link=card.querySelector(".watch-link");link.addEventListener("click",(e)=>e.stopPropagation());
   card.addEventListener("click",()=>openModal(s));
   return card;
