@@ -261,3 +261,82 @@ test("in-flight writes neither duplicate nor discard a newer value for the same 
   await new Promise(resolve => setImmediate(resolve));
   assert.deepEqual(writes, [{ m1: true }, { m1: false }]);
 });
+
+test("batch reset writes explicit false for all 54 legacy IDs and blocks stale cloud snapshots", async () => {
+  const writes = [];
+  const { sync } = createSync(async (uid, changes) => writes.push({ uid, changes }));
+  sync.setUser("user-a");
+
+  const resetChanges = {};
+  for (let i = 0; i < 39; i++) resetChanges[`m${i}`] = false;
+  for (let i = 0; i < 15; i++) resetChanges[`s${i}`] = false;
+
+  const count = sync.recordChanges(resetChanges);
+  assert.equal(count, 54);
+
+  // Stale snapshot claiming m0, m13, m38, s2 are still watched
+  const resolved = serverSnapshot(sync, "user-a", { m0: true, m13: true, m38: true, s2: true });
+  assert.equal(resolved.m0, false);
+  assert.equal(resolved.m13, false);
+  assert.equal(resolved.m38, false);
+  assert.equal(resolved.s2, false);
+
+  await sync.flush();
+  assert.equal(writes.length, 1);
+  assert.equal(Object.keys(writes[0].changes).length, 54);
+  assert.equal(writes[0].changes.m0, false);
+  assert.equal(writes[0].changes.m13, false);
+  assert.equal(writes[0].changes.m38, false);
+});
+
+test("batch import preserves explicit false overrides and ignores invalid or non-legacy keys", async () => {
+  const writes = [];
+  const { sync } = createSync(async (uid, changes) => writes.push(changes));
+  sync.setUser("user-a");
+
+  const count = sync.recordChanges({
+    m0: true,
+    m13: false,
+    m38: true,
+    "secret-wars": true,
+    invalidKey: true,
+    m1: "true"
+  });
+  assert.equal(count, 3);
+
+  const resolved = serverSnapshot(sync, "user-a", { m13: true, m2: true });
+  assert.deepEqual(resolved, { m0: true, m13: false, m38: true, m2: true });
+
+  await sync.flush();
+  assert.deepEqual(writes, [{ m0: true, m13: false, m38: true }]);
+});
+
+test("offline batch import/reset persists queue and flushes after reconnect", async () => {
+  const writes = [];
+  const storage = new MemoryStorage();
+  let fail = true;
+  const sync = new WatchlistSync({
+    storage,
+    write: async (uid, changes) => {
+      writes.push(changes);
+      if (fail) throw new Error("offline");
+    },
+    onError: () => {}
+  });
+  sync.setUser("user-a");
+  sync.recordChanges({ m0: true, m13: false, s2: true });
+  serverSnapshot(sync, "user-a", { m0: false, m13: true });
+
+  await sync.flush();
+  assert.deepEqual(JSON.parse(storage.getItem("marvel-tracker-pending-v1:user-a")), {
+    m0: true,
+    m13: false,
+    s2: true
+  });
+
+  fail = false;
+  await sync.flush();
+  assert.equal(writes.length, 2);
+  assert.deepEqual(writes[1], { m0: true, m13: false, s2: true });
+  assert.equal(storage.getItem("marvel-tracker-pending-v1:user-a"), null);
+});

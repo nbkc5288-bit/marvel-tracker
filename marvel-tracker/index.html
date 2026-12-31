@@ -1,421 +1,945 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090d18">
-<title>Marvel Tracker — Your MCU Journey</title>
-<style>
-:root{color-scheme:dark;--bg:#090d18;--panel:#111827;--panel2:#172033;--line:#293449;--muted:#9aa8bd;--text:#f4f7fb;--red:#e62429;--gold:#f5c451;--green:#39c784}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#29233b 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
-button,input,select{font:inherit}button{cursor:pointer}.wrap{max-width:1100px;margin:auto;padding:24px 18px 70px}
-header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:30px}.brand{display:flex;align-items:center;gap:12px}.logo{width:43px;height:43px;border-radius:12px;background:linear-gradient(145deg,#ff4148,#a70f22);display:grid;place-items:center;font-weight:950;letter-spacing:-2px;font-size:17px;box-shadow:0 8px 28px #e6242933}.brand strong{display:block;font-size:14px;letter-spacing:2px}.brand small{color:var(--muted);font-size:11px;letter-spacing:1.5px}.auth{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}.btn{border:1px solid var(--line);background:#1b263a;color:var(--text);border-radius:10px;padding:9px 13px;font-weight:650}.btn.primary{background:var(--red);border-color:var(--red)}.btn:hover{filter:brightness(1.12)}.user{font-size:12px;color:var(--muted)}
-.hero{padding:28px;border:1px solid #333047;border-radius:22px;background:linear-gradient(115deg,#191b2b,#141b2c 58%,#251522);box-shadow:0 20px 60px #0005}.eyebrow{color:#ff7378;text-transform:uppercase;letter-spacing:2.5px;font-weight:800;font-size:11px}.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:9px 0 10px;letter-spacing:-1.7px}.hero p{color:#bac5d6;margin:0;max-width:620px}.stats{display:grid;grid-template-columns:1.2fr repeat(2,.7fr);gap:12px;margin-top:23px}.stat{background:#ffffff0b;border:1px solid #ffffff13;border-radius:14px;padding:14px}.stat label{display:block;color:#aebbd0;text-transform:uppercase;font-size:10px;letter-spacing:1.5px}.stat strong{font-size:25px;display:block;margin-top:3px}.progress{height:8px;border-radius:10px;background:#ffffff1c;margin-top:10px;overflow:hidden}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#f34b51,#f6c65b);border-radius:10px;transition:width .25s}
-.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:27px 0 16px;flex-wrap:wrap}.tabs{display:flex;gap:7px}.tab{border:1px solid var(--line);background:transparent;color:var(--muted);padding:9px 15px;border-radius:10px;font-weight:700}.tab.active{background:#2a1c29;border-color:#78323a;color:#fff}.filters{display:flex;gap:8px;flex-wrap:wrap}.filters input,.filters select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:145px;outline:none}.filters input{min-width:210px}
-.section-head{display:flex;justify-content:space-between;align-items:end;margin:20px 0 11px}.section-head h2{font-size:18px;margin:0}.section-head span{color:var(--muted);font-size:12px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.movie{display:flex;gap:12px;align-items:center;background:linear-gradient(145deg,#141e30,#101725);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:136px;transition:.18s}.movie.done{border-color:#236747;background:linear-gradient(145deg,#11271f,#111c25)}.poster{flex:0 0 84px;height:126px;border-radius:8px;overflow:hidden;background:linear-gradient(150deg,var(--poster,#8f1d2c),#172033 78%);display:flex;align-items:center;justify-content:center;font-weight:950;font-size:18px;letter-spacing:-1px;color:#fff;box-shadow:inset 0 0 0 1px #ffffff26;position:relative}.poster img{width:100%;height:100%;object-fit:cover;display:block}.poster.loading{opacity:.78}.poster .poster-fallback{position:absolute;inset:0;display:grid;place-items:center}.info{min-width:0;flex:1}.phase{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:#f17d82;font-weight:800}.info h3{font-size:13px;line-height:1.3;margin:4px 0}.meta{font-size:11px;color:var(--muted)}.details{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pill{font-size:10px;color:#cbd5e1;background:#ffffff0b;border:1px solid #ffffff16;border-radius:999px;padding:3px 7px}.watch-link{display:inline-flex;align-items:center;gap:5px;margin-top:7px;color:#ffd1d2;text-decoration:none;font-size:11px;font-weight:750}.watch-link:hover{text-decoration:underline;color:#fff}.region{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px}.stat-sub{font-size:10px;color:var(--muted);margin-top:2px}.runtime-stat{font-size:19px!important}.check{width:28px;height:28px;flex:0 0 28px;border-radius:9px;border:1px solid #536078;background:#0d1422;color:transparent;display:grid;place-items:center;font-size:17px;font-weight:900}.done .check{background:#1c8b58;border-color:#1c8b58;color:white}.check:focus-visible,.btn:focus-visible,.tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.empty{padding:35px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--muted);grid-column:1/-1}.note{margin-top:24px;padding:15px 17px;background:#111827;border:1px solid var(--line);border-radius:13px;color:var(--muted);font-size:12px}.note strong{color:#e8edf6}.footer{margin-top:25px;text-align:center;color:#718096;font-size:11px}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1c8b58;color:white;padding:10px 16px;border-radius:12px;box-shadow:0 8px 30px #0008;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}
-.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);z-index:50;display:none;align-items:center;justify-content:center;padding:20px;opacity:0;transition:opacity .2s}
-.modal-backdrop.visible{display:flex;opacity:1}
-.modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;position:relative;transform:scale(.95);transition:transform .2s}
-.modal-backdrop.visible .modal{transform:scale(1)}
-.modal-header{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 12px;border-bottom:1px solid var(--line)}
-.modal-title{font-size:20px;font-weight:700;margin:0}
-.modal-close{background:transparent;border:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px}
-.modal-close:hover{color:var(--text)}
-.modal-poster{width:120px;height:180px;border-radius:10px;overflow:hidden;background:var(--poster2,#172033);margin:20px auto 0;display:block;box-shadow:0 10px 30px rgba(0,0,0,0.5)}
-.modal-poster img{width:100%;height:100%;object-fit:cover}
-.modal-body{padding:20px}
-.meta-row{display:flex;gap:10px;margin-top:12px;font-size:12px;color:var(--muted);flex-wrap:wrap}
-.modal-desc{color:var(--muted);font-size:14px;line-height:1.6;margin-top:12px}
-.modal-actions{display:flex;gap:10px;margin-top:20px}
-.btn.modal-btn{flex:1;padding:10px}.btn.btn-primary-outline{border:1px solid var(--red);background:transparent;color:var(--red)}.btn.btn-primary-outline:hover{background:rgba(230,36,41,0.15)}
-.phase-section{margin:26px 0 0}
-.phase-section h3{font-size:16px;margin:0 0 12px;color:var(--text)}
-.phase-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.03)}
-.phase-row:last-child{border-bottom:none}
-.phase-info{display:flex;flex-direction:column;gap:2px}
-.phase-name{font-weight:700;color:var(--text)}
-.phase-count{font-size:11px;color:var(--muted)}
-.phase-bar{flex:1;height:8px;border-radius:10px;background:#ffffff0b;margin-left:16px;overflow:hidden}
-.phase-bar-fill{height:100%;background:linear-gradient(90deg,var(--red),var(--gold));border-radius:10px;width:0%;transition:width .3s}
-@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:1fr 1fr}.stat:first-child{grid-column:1/-1}}
-@media(max-width:540px){.wrap{padding:15px 12px 50px}header{align-items:flex-start}.brand small{font-size:9px}.hero{padding:21px}.grid{grid-template-columns:1fr}.movie{min-height:136px}.filters{width:100%}.filters input{flex:1;min-width:130px}.filters select{flex:1;min-width:120px}.auth .user{display:none}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MARVEL WATCHLIST // The Multiverse Archive</title>
+  <meta name="description" content="A premium Marvel cinematic watchlist experience. Track the Infinity Saga, Multiverse Saga, phases, timeline order, ratings, and mission notes." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="image" href="assets/hero-backdrop.jpg" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    try {
+      if (localStorage.getItem("marvel_preloader_seen_v1") === "1") {
+        document.documentElement.setAttribute("data-preloader", "skip");
+      }
+    } catch (e) {}
+  </script>
 </head>
-<body>
-<div class="wrap">
-<header>
-  <div class="brand"><div class="logo">M</div><div><strong>MARVEL TRACKER</strong><small>YOUR MCU JOURNEY</small></div></div>
-  <div class="auth"><span class="user" id="userLabel">Progress saved on this device</span><button class="btn primary" id="googleBtn">Connect Google sync</button></div>
-</header>
-<section class="hero">
-  <div class="eyebrow">The watch begins here</div>
-  <h1>Your Marvel Universe.</h1>
-  <p>Your cinematic MCU companion. Track every movie and series, explore runtimes, and find where each title may be streaming in your selected country.</p>
-  <div class="stats">
-    <div class="stat"><label>Movie progress</label><strong id="progressText">0 / 39</strong><div class="progress"><span id="progressBar"></span></div></div>
-    <div class="stat"><label>Watched</label><strong id="watchedCount">0</strong></div>
-    <div class="stat"><label>Remaining</label><strong id="remainingCount">39</strong></div><div class="stat"><label>Total movie runtime</label><strong class="runtime-stat" id="totalRuntime">—</strong><div class="stat-sub" id="runtimeSub">Known runtimes only</div></div>
-  </div>
-</section>
-<section class="phase-section">
-  <h3>Phase Progress</h3>
-  <div id="phaseProgress"></div>
-</section>
-<div class="toolbar">
-  <div class="tabs"><button class="tab active" data-tab="movies">Movies</button><button class="tab" data-tab="series">Series & specials</button></div>
-  <div class="filters"><input id="search" type="search" placeholder="Search a title…"><select id="phaseFilter"><option value="all">All phases</option></select><select id="statusFilter"><option value="all">All statuses</option><option value="unwatched">Not watched</option><option value="watched">Watched</option></select><select class="region" id="region" aria-label="Streaming region"><option value="np">Nepal</option><option value="in">India</option><option value="us">United States</option><option value="gb">United Kingdom</option><option value="ca">Canada</option><option value="au">Australia</option></select></div>
-</div>
-<div id="content"></div>
-<div class="note"><strong>Movie artwork:</strong> Posters load from TMDB (The Movie Database) when online; each title is matched by exact title and release year. If a verified poster is unavailable, its initials remain as a fallback.
-<br><br><strong>Streaming availability:</strong> Select your country, then use “Find where to watch” to check current subscription, rental and purchase options. Catalogues change frequently; these links open a live provider search rather than claiming a title is definitely included. Nepal uses a country-specific web search because major streaming availability aggregators have limited Nepal coverage.<br><br><strong>Sync note:</strong> Progress saves automatically on this device. Google sync still requires the Firebase setup in README; use the same Google account on both devices once configured.</div>
-<div class="footer">A fan-made personal watch tracker · Not affiliated with Marvel Studios or Disney.</div>
-</div>
-<div class="toast" id="toast"></div>
-<div class="modal-backdrop" id="modalBackdrop">
-  <div class="modal">
-    <div class="modal-header">
-      <h2 class="modal-title" id="modalTitle"></h2>
-      <button class="modal-close" id="modalClose">&times;</button>
+<body data-page="home">
+  <!-- =========================================================
+       ONE-TIME CINEMATIC PRELOADER (PREVENTS INVISIBLE TEXT/FOUT)
+       ========================================================= -->
+  <div id="preloader" class="preloader" role="status" aria-live="polite" aria-label="Loading Marvel Watchlist">
+    <div class="preloader-inner">
+      <div class="preloader-brick">MARVEL</div>
+      <div class="preloader-title">WATCHLIST ARCHIVE</div>
+      <div class="preloader-bar" aria-hidden="true">
+        <span class="preloader-bar-fill"></span>
+      </div>
+      <div class="preloader-sub" id="preloaderStatus">INITIALIZING EARTH-616…</div>
     </div>
-    <div class="modal-body">
-      <img class="modal-poster" id="modalPoster" alt="">
-      <div class="modal-meta" id="modalMeta"></div>
-      <p class="modal-desc" id="modalDesc"></p>
-      <div class="modal-actions">
-        <button class="btn modal-btn" id="modalWatchBtn"></button>
-        <a class="btn modal-btn" id="modalWatchLink" target="_blank" rel="noopener">▶ Find where to watch</a>
+  </div>
+  <!-- =========================================================
+       GLOBAL ATMOSPHERE LAYERS
+       ========================================================= -->
+  <canvas id="emberCanvas" class="ember-canvas" aria-hidden="true"></canvas>
+  <div class="halftone-overlay" aria-hidden="true"></div>
+  <div class="vignette-overlay" aria-hidden="true"></div>
+
+  <!-- =========================================================
+       MARVEL STUDIOS STYLE FLIP-BOOK INTRO SEQUENCE
+       ========================================================= -->
+  <div id="introOverlay" class="intro-overlay" role="dialog" aria-label="Opening Intro">
+    <div class="intro-flash-bg" id="introFlashBg"></div>
+    <div class="intro-comic-lines"></div>
+    <div class="intro-panels" id="introPanels">
+      <span class="intro-word" data-color="#ED1D24">IRON</span>
+      <span class="intro-word" data-color="#0EA5E9">THUNDER</span>
+      <span class="intro-word" data-color="#2563EB">SHIELD</span>
+      <span class="intro-word" data-color="#A855F7">COSMOS</span>
+      <span class="intro-word" data-color="#F0B429">INFINITY</span>
+      <span class="intro-word" data-color="#10B981">QUANTUM</span>
+      <span class="intro-word" data-color="#ED1D24">ASSEMBLE</span>
+    </div>
+    <div class="intro-logo-stage" id="introLogoStage">
+      <div class="intro-flare"></div>
+      <div class="marvel-brick intro-brick">
+        <span class="marvel-brick-text">MARVEL</span>
+      </div>
+      <div class="intro-sub">WATCHLIST ARCHIVE</div>
+      <div class="intro-tagline">EARTH-616 // ACCESS GRANTED</div>
+    </div>
+    <button id="skipIntroBtn" class="skip-intro-btn" type="button">
+      SKIP INTRO <span class="btn-arrow">→</span>
+    </button>
+  </div>
+
+  <!-- =========================================================
+       CINEMATIC COMIC-BOOK MY TRACKER INTRO OVERLAY (6.8s)
+       ========================================================= -->
+  <div id="trackerIntroOverlay" class="tracker-intro-overlay" role="dialog" aria-modal="true" aria-label="My Tracker cinematic intro" hidden>
+    <canvas id="trackerIntroCanvas" class="tracker-intro-canvas" width="1920" height="1080" aria-hidden="true"></canvas>
+    <div class="tracker-intro-controls">
+      <button id="trackerIntroSoundBtn" class="tracker-intro-btn" type="button" aria-pressed="false" aria-label="Toggle intro sound">
+        🔇 SOUND OFF
+      </button>
+      <button id="trackerIntroSkipBtn" class="tracker-intro-btn tracker-intro-skip" type="button" aria-label="Skip intro and open My Tracker">
+        SKIP INTRO →
+      </button>
+    </div>
+    <div class="tracker-intro-bar" aria-hidden="true">
+      <span id="trackerIntroProgress" class="tracker-intro-progress"></span>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TOP NAVIGATION HUD
+       ========================================================= -->
+  <header class="top-nav" id="topNav">
+    <div class="nav-inner">
+      <a href="#/" class="brand-lockup" aria-label="Marvel Watchlist Home">
+        <span class="marvel-brick nav-brick">
+          <span class="marvel-brick-text">MARVEL</span>
+        </span>
+        <span class="brand-meta">
+          <span class="brand-title">WATCHLIST</span>
+          <span class="brand-sub">ARCHIVE 616</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#/" class="nav-link active" data-nav-page="home">HOME</a>
+        <a href="#gauntlet" class="nav-link nav-gauntlet-link" data-nav-page="gauntlet">GAUNTLET</a>
+        <a href="#/tracker" class="nav-link" data-nav-page="tracker">MY TRACKER</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="soundToggleBtn" class="hud-icon-btn" type="button" title="Toggle HUD Sound FX" aria-label="Toggle Sound Effects">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <path id="soundWave1" d="M15.54 8.46a5 5 0 0 1 0 7.07" opacity="0.25"></path>
+            <path id="soundWave2" d="M19.07 4.93a10 10 0 0 1 0 14.14" opacity="0.25"></path>
+            <line id="soundMuteLine" x1="23" y1="9" x2="17" y2="15"></line>
+          </svg>
+          <span class="hud-btn-label" id="soundLabel">SFX OFF</span>
+        </button>
+
+        <button id="replayIntroBtn" class="hud-icon-btn" type="button" title="Replay Opening Sequence" aria-label="Replay Intro">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          <span class="hud-btn-label">INTRO</span>
+        </button>
+
+        <button id="openAddModalBtn" class="btn-primary btn-sm" type="button">
+          <span class="btn-glow"></span>
+          + ADD ENTRY
+        </button>
+        <span id="syncStatus" class="sync-status" aria-live="polite" title="Watch progress sync status">SAVED ON DEVICE</span>
+        <button id="googleBtn" class="btn-primary btn-sm" type="button">
+          <span class="btn-glow"></span>
+          CONNECT GOOGLE SYNC
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       HERO SECTION — COMMAND CENTER
+       ========================================================= -->
+  <section id="hero" class="hero">
+    <div class="hero-backdrop-wrap">
+      <div class="hero-backdrop-img" id="heroBackdropImg"></div>
+      <div class="hero-backdrop-pulse" aria-hidden="true"></div>
+      <div class="hero-backdrop-flare" aria-hidden="true"></div>
+      <div class="hero-scrim"></div>
+      <div class="hero-speedlines"></div>
+    </div>
+
+    <div class="hero-content container">
+      <div class="hero-left reveal-up">
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span>S.H.I.E.L.D. CLASSIFIED // MULTIVERSE DATABASE</span>
+        </div>
+
+        <h1 class="hero-title">
+          <span class="title-line">THE INFINITY</span>
+          <span class="title-line accent-line">WATCHLIST</span>
+        </h1>
+
+        <p class="hero-copy">
+          Every hero. Every nexus event. Every post-credits shock. Track your journey across
+          <strong>Phase 1 through Phase 6</strong> in theatrical or true timeline order — built with
+          stark precision for true believers.
+        </p>
+
+        <div class="hero-ctas">
+          <button id="resumeMissionBtn" class="btn-primary btn-lg" type="button">
+            <span class="btn-glow"></span>
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            RESUME MISSION
+          </button>
+
+          <button id="randomizeBtn" class="btn-secondary btn-lg" type="button">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16 3 21 3 21 8"></polyline>
+              <line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline>
+              <line x1="15" y1="15" x2="21" y2="21"></line>
+              <line x1="4" y1="4" x2="9" y2="9"></line>
+            </svg>
+            MULTIVERSE ROULETTE
+          </button>
+
+          <a href="#/tracker" id="openTrackerCta" class="btn-secondary btn-lg open-tracker-cta">
+            OPEN MY TRACKER →
+          </a>
+        </div>
+
+        <!-- Next Up Highlight Strip -->
+        <div id="nextUpCard" class="next-up-strip" role="button" tabindex="0" title="Open next unwatched mission">
+          <div class="next-up-badge">NEXT UP</div>
+          <div class="next-up-info">
+            <div class="next-up-title" id="nextUpTitle">Iron Man</div>
+            <div class="next-up-meta" id="nextUpMeta">Phase 1 · 2008 · 126 min</div>
+          </div>
+          <span class="next-up-action">OPEN DOSSIER →</span>
+        </div>
+      </div>
+
+      <!-- Right Side: Arc Reactor Progress HUD -->
+      <aside class="hero-right reveal-up" style="--delay: 120ms">
+        <div class="reactor-panel-halo" aria-hidden="true"></div>
+        <div class="reactor-panel" id="reactorPanel">
+          <!-- Always-Animated Cosmic Supernova Background -->
+          <div class="supernova-bg" aria-hidden="true">
+            <div class="supernova-nebula supernova-nebula-a"></div>
+            <div class="supernova-nebula supernova-nebula-b"></div>
+            <div class="supernova-conic"></div>
+            <canvas id="supernovaCanvas" class="supernova-canvas"></canvas>
+            <div class="supernova-scrim"></div>
+          </div>
+
+          <div class="panel-corner tl"></div>
+          <div class="panel-corner tr"></div>
+          <div class="panel-corner bl"></div>
+          <div class="panel-corner br"></div>
+
+          <div class="panel-header">
+            <span class="panel-label">INITIATIVE PROGRESS</span>
+            <span class="panel-status"><span class="live-dot"></span>LIVE</span>
+          </div>
+
+          <div class="reactor-ring-wrap">
+            <svg class="reactor-svg" viewBox="0 0 220 220" aria-hidden="true">
+              <defs>
+                <linearGradient id="reactorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ED1D24" />
+                  <stop offset="55%" stop-color="#F0B429" />
+                  <stop offset="100%" stop-color="#06B6D4" />
+                </linearGradient>
+                <filter id="glowFilter" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="4" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+              <!-- Outer decorative dashed ring -->
+              <circle class="reactor-orbit" cx="110" cy="110" r="98" />
+              <!-- Track -->
+              <circle class="reactor-track" cx="110" cy="110" r="82" />
+              <!-- Animated Progress -->
+              <circle
+                id="reactorProgressCircle"
+                class="reactor-progress"
+                cx="110"
+                cy="110"
+                r="82"
+                stroke="url(#reactorGrad)"
+                filter="url(#glowFilter)"
+              />
+              <!-- Inner core ticks -->
+              <circle class="reactor-core-ring" cx="110" cy="110" r="62" />
+            </svg>
+            <div class="reactor-center">
+              <div class="reactor-percent" id="heroPercent">0%</div>
+              <div class="reactor-sub" id="heroCount">0 / 0 LOGGED</div>
+            </div>
+          </div>
+
+          <div class="hud-stats-grid">
+            <div class="hud-stat">
+              <span class="hud-stat-label">RUNTIME</span>
+              <span class="hud-stat-value" id="statRuntime">0h 0m</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-stat-label">PRIORITY</span>
+              <span class="hud-stat-value gold" id="statPriority">0</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-stat-label">MOVIES</span>
+              <span class="hud-stat-value" id="statMovies">0/0</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-stat-label">SERIES</span>
+              <span class="hud-stat-value" id="statSeries">0/0</span>
+            </div>
+          </div>
+
+          <!-- Infinity Stones Progress Row -->
+          <div class="mini-stones" id="stones">
+            <div class="mini-stones-label">
+              <span>INFINITY GAUNTLET SYNC</span>
+              <span id="stonesUnlockedCount">0 / 6</span>
+            </div>
+            <div class="stones-row" id="stonesRow">
+              <div class="stone-pip" data-stone="space" data-threshold="16" title="Space Stone (16% Complete)">
+                <span class="stone-gem"></span>
+                <span class="stone-name">SPACE</span>
+              </div>
+              <div class="stone-pip" data-stone="mind" data-threshold="33" title="Mind Stone (33% Complete)">
+                <span class="stone-gem"></span>
+                <span class="stone-name">MIND</span>
+              </div>
+              <div class="stone-pip" data-stone="reality" data-threshold="50" title="Reality Stone (50% Complete)">
+                <span class="stone-gem"></span>
+                <span class="stone-name">REALITY</span>
+              </div>
+              <div class="stone-pip" data-stone="power" data-threshold="66" title="Power Stone (66% Complete)">
+                <span class="stone-gem"></span>
+                <span class="stone-name">POWER</span>
+              </div>
+              <div class="stone-pip" data-stone="time" data-threshold="83" title="Time Stone (83% Complete)">
+                <span class="stone-gem"></span>
+                <span class="stone-name">TIME</span>
+              </div>
+              <div class="stone-pip" data-stone="soul" data-threshold="100" title="Soul Stone (100% Complete)">
+                <span class="stone-gem"></span>
+                <span class="stone-name">SOUL</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="scroll-cue" aria-hidden="true">
+      <span>SCROLL TO ARCHIVE</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       DEDICATED INFINITY GAUNTLET SHOWCASE SECTION
+       ========================================================= -->
+  <section id="gauntlet" class="gauntlet-section" style="--active-stone:#f0b429">
+    <div class="gauntlet-bg-wrap" aria-hidden="true">
+      <div class="gauntlet-bg-img"></div>
+      <div class="gauntlet-aura" id="gauntletAura"></div>
+      <div class="gauntlet-scrim"></div>
+    </div>
+
+    <div class="container gauntlet-inner">
+      <div class="gauntlet-header reveal-up">
+        <div class="section-kicker">NIDAVELLIR VAULT // COSMIC ARTIFACT</div>
+        <h2 class="section-title">THE <span class="text-gold">INFINITY</span> GAUNTLET</h2>
+        <p class="gauntlet-lead">
+          Six singularities forged at the dawn of creation. Every title you log channels more power
+          into the Gauntlet. Select any stone to inspect its dossier — or test the Snap.
+        </p>
+      </div>
+
+      <div class="gauntlet-stage reveal-up">
+        <!-- Left Column: Interactive Stone Selector -->
+        <div class="gauntlet-stones-grid" id="gauntletStonesGrid" role="tablist" aria-label="Infinity Stones">
+          <button class="gauntlet-stone-btn active" data-stone="space" type="button" role="tab" aria-selected="true" style="--stone-color:#2563eb">
+            <span class="g-gem"></span>
+            <span class="g-stone-meta">
+              <span class="g-stone-name">SPACE</span>
+              <span class="g-stone-sub">TESSERACT · 16%</span>
+            </span>
+            <span class="g-stone-state" data-state-for="space">DORMANT</span>
+          </button>
+
+          <button class="gauntlet-stone-btn" data-stone="mind" type="button" role="tab" aria-selected="false" style="--stone-color:#facc15">
+            <span class="g-gem"></span>
+            <span class="g-stone-meta">
+              <span class="g-stone-name">MIND</span>
+              <span class="g-stone-sub">SCEPTER · 33%</span>
+            </span>
+            <span class="g-stone-state" data-state-for="mind">DORMANT</span>
+          </button>
+
+          <button class="gauntlet-stone-btn" data-stone="reality" type="button" role="tab" aria-selected="false" style="--stone-color:#ed1d24">
+            <span class="g-gem"></span>
+            <span class="g-stone-meta">
+              <span class="g-stone-name">REALITY</span>
+              <span class="g-stone-sub">AETHER · 50%</span>
+            </span>
+            <span class="g-stone-state" data-state-for="reality">DORMANT</span>
+          </button>
+
+          <button class="gauntlet-stone-btn" data-stone="power" type="button" role="tab" aria-selected="false" style="--stone-color:#a855f7">
+            <span class="g-gem"></span>
+            <span class="g-stone-meta">
+              <span class="g-stone-name">POWER</span>
+              <span class="g-stone-sub">THE ORB · 66%</span>
+            </span>
+            <span class="g-stone-state" data-state-for="power">DORMANT</span>
+          </button>
+
+          <button class="gauntlet-stone-btn" data-stone="time" type="button" role="tab" aria-selected="false" style="--stone-color:#10b981">
+            <span class="g-gem"></span>
+            <span class="g-stone-meta">
+              <span class="g-stone-name">TIME</span>
+              <span class="g-stone-sub">EYE OF AGAMOTTO · 83%</span>
+            </span>
+            <span class="g-stone-state" data-state-for="time">DORMANT</span>
+          </button>
+
+          <button class="gauntlet-stone-btn" data-stone="soul" type="button" role="tab" aria-selected="false" style="--stone-color:#f97316">
+            <span class="g-gem"></span>
+            <span class="g-stone-meta">
+              <span class="g-stone-name">SOUL</span>
+              <span class="g-stone-sub">VORMIR · 100%</span>
+            </span>
+            <span class="g-stone-state" data-state-for="soul">DORMANT</span>
+          </button>
+        </div>
+
+        <!-- Center Visual Spotlight -->
+        <div class="gauntlet-center-frame">
+          <div class="gauntlet-ring-outer"></div>
+          <div class="gauntlet-ring-inner"></div>
+          <div class="gauntlet-art-card">
+            <img src="assets/gauntlet-showcase.jpg" alt="Infinity Gauntlet cosmic centerpiece" class="gauntlet-center-img" />
+            <div class="gauntlet-center-scrim"></div>
+            <div class="gauntlet-power-readout">
+              <span class="power-label">GAUNTLET CHARGE</span>
+              <span class="power-value" id="gauntletChargeText">0 / 6 STONES</span>
+            </div>
+          </div>
+          <button id="snapBtn" class="btn-snap" type="button">
+            <span class="btn-glow"></span>
+            ✦ UNLEASH THE SNAP
+          </button>
+        </div>
+
+        <!-- Right Column: Active Stone Lore Dossier -->
+        <div class="stone-lore-card" id="stoneLoreCard">
+          <div class="panel-corner tl"></div>
+          <div class="panel-corner tr"></div>
+          <div class="panel-corner bl"></div>
+          <div class="panel-corner br"></div>
+
+          <div class="lore-header">
+            <span class="lore-gem-orb" id="loreGemOrb"></span>
+            <div>
+              <div class="lore-kicker" id="loreKicker">COSMIC SINGULARITY</div>
+              <h3 class="lore-title" id="loreTitle">SPACE STONE</h3>
+            </div>
+          </div>
+
+          <p class="lore-desc" id="loreDesc">
+            Governs the fabric of space, bending distance to open instant portals across the nine realms and beyond.
+          </p>
+
+          <div class="lore-specs">
+            <div class="lore-spec">
+              <span class="spec-label">VESSEL</span>
+              <span class="spec-value" id="loreVessel">The Tesseract</span>
+            </div>
+            <div class="lore-spec">
+              <span class="spec-label">ORIGIN / LOCATION</span>
+              <span class="spec-value" id="loreOrigin">Asgard / New York</span>
+            </div>
+            <div class="lore-spec">
+              <span class="spec-label">UNLOCK REQUIREMENT</span>
+              <span class="spec-value" id="loreThreshold">16% Archive Logged</span>
+            </div>
+            <div class="lore-spec">
+              <span class="spec-label">KEY FILM</span>
+              <span class="spec-value" id="loreFilmName">The Avengers (2012)</span>
+            </div>
+          </div>
+
+          <div class="lore-footer">
+            <span class="lore-status-badge" id="loreStatusBadge">DORMANT</span>
+            <button id="loreJumpBtn" class="btn-secondary btn-sm" type="button">OPEN KEY FILM →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       CONTROL BAR — ORDERS, FILTERS & SEARCH
+       ========================================================= -->
+  <section id="watchlist" class="watchlist-section">
+    <div class="container">
+      <div class="section-header reveal-up">
+        <div>
+          <div class="section-kicker">EARTH-616 CANON &amp; BEYOND</div>
+          <h2 class="section-title">THE COMPLETE <span class="text-crimson">SLATE</span></h2>
+        </div>
+
+        <div class="order-switcher" role="tablist" aria-label="Viewing Order">
+          <button class="order-btn active" data-order="release" role="tab" aria-selected="true" type="button">
+            RELEASE ORDER
+          </button>
+          <button class="order-btn" data-order="timeline" role="tab" aria-selected="false" type="button">
+            TIMELINE ORDER
+          </button>
+          <button class="order-btn" data-order="phase" role="tab" aria-selected="false" type="button">
+            BY PHASE
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Control Deck -->
+      <div class="control-deck reveal-up">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            id="searchInput"
+            type="search"
+            class="search-input"
+            placeholder="Search heroes, titles, directors, phases..."
+            autocomplete="off"
+          />
+          <button id="clearSearchBtn" class="clear-search-btn" type="button" hidden aria-label="Clear search">×</button>
+        </div>
+
+        <div class="filter-groups">
+          <div class="filter-pills" id="sagaFilters" role="group" aria-label="Filter by Saga">
+            <button class="pill active" data-saga="all" type="button">ALL SAGAS</button>
+            <button class="pill" data-saga="infinity" type="button">INFINITY</button>
+            <button class="pill" data-saga="multiverse" type="button">MULTIVERSE</button>
+          </div>
+
+          <select id="phaseFilter" class="hud-select" aria-label="Filter by Phase">
+            <option value="all">ALL PHASES</option>
+            <option value="1">PHASE 1 · ASSEMBLE</option>
+            <option value="2">PHASE 2 · ULTRON</option>
+            <option value="3">PHASE 3 · INFINITY</option>
+            <option value="4">PHASE 4 · HORIZONS</option>
+            <option value="5">PHASE 5 · MULTIVERSE</option>
+            <option value="6">PHASE 6 · DOOMSDAY</option>
+          </select>
+
+          <select id="typeFilter" class="hud-select" aria-label="Filter by Format">
+            <option value="all">ALL FORMATS</option>
+            <option value="movie">MOVIES ONLY (40)</option>
+            <option value="series">SERIES &amp; SPECIALS (15)</option>
+            <option value="special">SPECIALS ONLY</option>
+          </select>
+
+          <select id="statusFilter" class="hud-select" aria-label="Filter by Watch Status">
+            <option value="all">ALL STATUS</option>
+            <option value="unwatched">UNWATCHED</option>
+            <option value="watched">WATCHED</option>
+            <option value="priority">UP NEXT QUEUE</option>
+          </select>
+
+          <select id="regionFilter" class="hud-select" aria-label="Streaming Region">
+            <option value="NP" selected>REGION: NEPAL (NP)</option>
+            <option value="IN">REGION: INDIA (IN)</option>
+            <option value="US">REGION: UNITED STATES (US)</option>
+            <option value="GB">REGION: UNITED KINGDOM (GB)</option>
+            <option value="CA">REGION: CANADA (CA)</option>
+            <option value="AU">REGION: AUSTRALIA (AU)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Active results bar -->
+      <div class="results-bar">
+        <span id="resultsCount">Showing 0 entries</span>
+        <button id="resetFiltersBtn" class="text-btn" type="button" hidden>RESET FILTERS</button>
+      </div>
+
+      <!-- Watchlist Grid Container -->
+      <div id="watchlistContainer" class="watchlist-container"></div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="empty-state" hidden>
+        <div class="empty-emblem">◇</div>
+        <h3>NO NEXUS MATCHES FOUND</h3>
+        <p>Your query fractured the Sacred Timeline. Try broadening your filters or search term.</p>
+        <button id="emptyResetBtn" class="btn-secondary" type="button">RESTORE TIMELINE</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       DOSSIER MODAL (TITLE DETAIL VIEW)
+       ========================================================= -->
+  <div id="dossierModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="dossierTitle" hidden>
+    <div class="modal-dialog dossier-dialog">
+      <button class="modal-close" id="closeDossierBtn" type="button" aria-label="Close dossier">×</button>
+
+      <div class="dossier-hero" id="dossierHero">
+        <div class="dossier-hero-art" id="dossierArt"></div>
+        <img id="dossierBackdropImg" class="dossier-hero-backdrop" alt="" hidden />
+        <div class="dossier-hero-scrim"></div>
+        <div class="dossier-poster-thumb-wrap" id="dossierPosterWrap" hidden>
+          <img id="dossierPosterImg" class="dossier-poster-thumb" alt="" />
+        </div>
+        <div class="dossier-badges">
+          <span class="badge-chip badge-phase" id="dossierPhase">PHASE 1</span>
+          <span class="badge-chip badge-type" id="dossierType">MOVIE</span>
+          <span class="badge-chip badge-credits" id="dossierCredits">1 POST-CREDITS</span>
+        </div>
+        <div class="dossier-hero-title-block">
+          <div class="dossier-tagline" id="dossierTagline">Tagline</div>
+          <h2 class="dossier-title" id="dossierTitle">Title</h2>
+          <div class="dossier-meta-row" id="dossierMeta"></div>
+        </div>
+      </div>
+
+      <div class="dossier-body">
+        <div class="dossier-main">
+          <div id="dossierGenres" class="genre-chips" hidden></div>
+          <p class="dossier-synopsis" id="dossierSynopsis"></p>
+
+          <div class="dossier-why-box" id="dossierWhyBox" hidden>
+            <span class="spec-label">WHY IT MATTERS // CONNECTION</span>
+            <p class="dossier-why-text" id="dossierWhyText"></p>
+          </div>
+
+          <div class="dossier-specs">
+            <div class="spec-box">
+              <span class="spec-label">DIRECTOR / CREATOR</span>
+              <span class="spec-value" id="dossierDirector"></span>
+            </div>
+            <div class="spec-box">
+              <span class="spec-label">KEY HEROES</span>
+              <span class="spec-value" id="dossierHeroes"></span>
+            </div>
+            <div class="spec-box">
+              <span class="spec-label">RELEASE #</span>
+              <span class="spec-value" id="dossierReleaseNum"></span>
+            </div>
+            <div class="spec-box">
+              <span class="spec-label">TIMELINE #</span>
+              <span class="spec-value" id="dossierTimelineNum"></span>
+            </div>
+          </div>
+
+          <div id="dossierCastSection" class="cast-section" hidden>
+            <span class="spec-label">TOP BILLED CAST</span>
+            <div id="dossierCastStrip" class="cast-strip"></div>
+          </div>
+
+          <div id="dossierProvidersBox" class="providers-box" hidden>
+            <div class="providers-header">
+              <span class="spec-label" id="dossierProvidersLabel">STREAMING AVAILABILITY · NEPAL (NP)</span>
+              <select id="dossierRegionSelect" class="region-mini-select" aria-label="Dossier Streaming Region">
+                <option value="NP">NP · Nepal</option>
+                <option value="IN">IN · India</option>
+                <option value="US">US · United States</option>
+                <option value="GB">GB · United Kingdom</option>
+                <option value="CA">CA · Canada</option>
+                <option value="AU">AU · Australia</option>
+              </select>
+            </div>
+            <div id="dossierProvidersList" class="providers-list"></div>
+          </div>
+
+          <div class="notes-block">
+            <label for="dossierNotes" class="spec-label">FIELD NOTES / REVIEW</label>
+            <textarea
+              id="dossierNotes"
+              class="notes-textarea"
+              rows="3"
+              placeholder="Log your favorite moment, cameo, or post-credits reaction..."
+            ></textarea>
+          </div>
+        </div>
+
+        <aside class="dossier-sidebar">
+          <button id="dossierWatchBtn" class="btn-primary btn-block" type="button">
+            <span class="btn-glow"></span>
+            <span id="dossierWatchBtnText">MARK AS WATCHED</span>
+          </button>
+
+          <button id="dossierPriorityBtn" class="btn-secondary btn-block" type="button">
+            <span id="dossierPriorityBtnText">☆ ADD TO UP NEXT</span>
+          </button>
+
+          <a id="dossierTrailerBtn" class="btn-secondary btn-block trailer-btn" href="#" target="_blank" rel="noopener noreferrer" hidden>
+            ▶ WATCH TRAILER
+          </a>
+
+          <a id="dossierWhereLink" class="btn-secondary btn-block where-link" href="#" target="_blank" rel="noopener noreferrer">
+            ▶ FIND WHERE TO WATCH
+          </a>
+
+          <div class="rating-box">
+            <div class="spec-label">YOUR RATING</div>
+            <div class="star-picker" id="starPicker" role="group" aria-label="Rate this title">
+              <button class="star-btn" data-rating="1" type="button" aria-label="1 star">★</button>
+              <button class="star-btn" data-rating="2" type="button" aria-label="2 stars">★</button>
+              <button class="star-btn" data-rating="3" type="button" aria-label="3 stars">★</button>
+              <button class="star-btn" data-rating="4" type="button" aria-label="4 stars">★</button>
+              <button class="star-btn" data-rating="5" type="button" aria-label="5 stars">★</button>
+            </div>
+            <div class="rating-readout" id="ratingReadout">UNRATED</div>
+          </div>
+
+          <div class="dossier-nav-btns">
+            <button id="dossierPrevBtn" class="hud-util-btn" type="button">← PREV</button>
+            <button id="dossierNextBtn" class="hud-util-btn" type="button">NEXT →</button>
+          </div>
+        </aside>
       </div>
     </div>
   </div>
-</div>
-<script type="module">
-import { WatchlistSync } from "./watchlist-sync.mjs";
-const movies = [
-["Iron Man",2008,"Phase 1"],["The Incredible Hulk",2008,"Phase 1"],["Iron Man 2",2010,"Phase 1"],["Thor",2011,"Phase 1"],["Captain America: The First Avenger",2011,"Phase 1"],["The Avengers",2012,"Phase 1"],
-["Iron Man 3",2013,"Phase 2"],["Thor: The Dark World",2013,"Phase 2"],["Captain America: The Winter Soldier",2014,"Phase 2"],["Guardians of the Galaxy",2014,"Phase 2"],["Avengers: Age of Ultron",2015,"Phase 2"],["Ant-Man",2015,"Phase 2"],
-["Captain America: Civil War",2016,"Phase 3"],["Doctor Strange",2016,"Phase 3"],["Guardians of the Galaxy Vol. 2",2017,"Phase 3"],["Spider-Man: Homecoming",2017,"Phase 3"],["Thor: Ragnarok",2017,"Phase 3"],["Black Panther",2018,"Phase 3"],["Avengers: Infinity War",2018,"Phase 3"],["Ant-Man and the Wasp",2018,"Phase 3"],["Captain Marvel",2019,"Phase 3"],["Avengers: Endgame",2019,"Phase 3"],["Spider-Man: Far From Home",2019,"Phase 3"],
-["Black Widow",2021,"Phase 4"],["Shang-Chi and the Legend of the Ten Rings",2021,"Phase 4"],["Eternals",2021,"Phase 4"],["Spider-Man: No Way Home",2021,"Phase 4"],["Doctor Strange in the Multiverse of Madness",2022,"Phase 4"],["Thor: Love and Thunder",2022,"Phase 4"],["Black Panther: Wakanda Forever",2022,"Phase 4"],
-["Ant-Man and the Wasp: Quantumania",2023,"Phase 5"],["Guardians of the Galaxy Vol. 3",2023,"Phase 5"],["The Marvels",2023,"Phase 5"],["Deadpool & Wolverine",2024,"Phase 5"],["Captain America: Brave New World",2025,"Phase 5"],["Thunderbolts*",2025,"Phase 5"],
-["The Fantastic Four: First Steps",2025,"Phase 6"],["Spider-Man: Brand New Day",2026,"Phase 6"],["Avengers: Doomsday",2026,"Phase 6"]
-].map((x,i)=>({id:"m"+i,title:x[0],year:x[1],phase:x[2]}));
-const runtimes=[126,112,124,115,124,143,130,112,136,122,141,117,147,115,136,133,130,134,149,118,125,181,129,134,156,132,148,126,126,161,119,150,105,127,118,133,130,null,null];
-movies.forEach((m,i)=>m.runtime=runtimes[i]);
 
-// Verified TMDB theatrical poster paths — every MCU movie matched by title + year
-const POSTER_MAP = {
-  "Iron Man|2008": "/78lPtwv72eTNqFW9COBYI0dWDJa.jpg",
-  "The Incredible Hulk|2008": "/gKzYx79y0AQTL4UAk1cBQJ3nvrm.jpg",
-  "Iron Man 2|2010": "/6WBeq4fCfn7AN0o21W9qNcRF2l9.jpg",
-  "Thor|2011": "/prSfAi1xGrhLQNxVSUFh61xQ4Qy.jpg",
-  "Captain America: The First Avenger|2011": "/vSNxAJTlD0r02V9sPYpOjqDZXUK.jpg",
-  "The Avengers|2012": "/RYMX2wcKCBAr24UyPD7xwmjaTn.jpg",
-  "Iron Man 3|2013": "/qhPtAc1TKbMPqNvcdXSOn9Bn7hZ.jpg",
-  "Thor: The Dark World|2013": "/wp6OxE4poJ4G7c0U2ZIXasTSMR7.jpg",
-  "Captain America: The Winter Soldier|2014": "/tVFRpFw3xTedgPGqxW0AOI8Qhh0.jpg",
-  "Guardians of the Galaxy|2014": "/r7vmZjiyZw9rpJMQJdXpjgiCOk9.jpg",
-  "Avengers: Age of Ultron|2015": "/4ssDuvEDkSArWEdyBl2X5EHvYKU.jpg",
-  "Ant-Man|2015": "/rQRnQfUl3kfp78nCWq8Ks04vnq1.jpg",
-  "Captain America: Civil War|2016": "/rAGiXaUfPzY7CDEyNKUofk3Kw2e.jpg",
-  "Doctor Strange|2016": "/uGBVj3bEbCoZbDjjl9wTxcygko1.jpg",
-  "Guardians of the Galaxy Vol. 2|2017": "/y4MBh0EjBlMuOzv9axM4qJlmhzz.jpg",
-  "Spider-Man: Homecoming|2017": "/c24sv2weTHPsmDa7jEMN0m2P3RT.jpg",
-  "Thor: Ragnarok|2017": "/rzRwTcFvttcN1ZpX2xv4j3tSdJu.jpg",
-  "Black Panther|2018": "/uxzzxijgPIY7slzFvMotPv8wjKA.jpg",
-  "Avengers: Infinity War|2018": "/7WsyChQLEftFiDOVTGkv3hFpyyt.jpg",
-  "Ant-Man and the Wasp|2018": "/cFQEO687n1K6umXbInzocxcnAQz.jpg",
-  "Captain Marvel|2019": "/AtsgWhDnHTq68L0lLsUrCnM7TjG.jpg",
-  "Avengers: Endgame|2019": "/jtDv3lCnST0fZRvdYFwR5CVwK2x.jpg",
-  "Spider-Man: Far From Home|2019": "/4q2NNj4S5dG2RLF9CpXsej7yXl.jpg",
-  "Black Widow|2021": "/qAZ0pzat24kLdO3o8ejmbLxyOac.jpg",
-  "Shang-Chi and the Legend of the Ten Rings|2021": "/9f2Q0U3IOsLgrI2HkvldwSABZy5.jpg",
-  "Eternals|2021": "/lFByFSLV5WDJEv3KabbdAF959F2.jpg",
-  "Spider-Man: No Way Home|2021": "/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg",
-  "Doctor Strange in the Multiverse of Madness|2022": "/ddJcSKbcp4rKZTmuyWaMhuwcfMz.jpg",
-  "Thor: Love and Thunder|2022": "/pIkRyD18kl4FhoCNQuWxWu5cBLM.jpg",
-  "Black Panther: Wakanda Forever|2022": "/sv1xJUazXeYqALzczSZ3O6nkH75.jpg",
-  "Ant-Man and the Wasp: Quantumania|2023": "/qnqGbB22YJ7dSs4o6M7exTpNxPz.jpg",
-  "Guardians of the Galaxy Vol. 3|2023": "/r2J02Z2OpNTctfOSN1Ydgii51I3.jpg",
-  "The Marvels|2023": "/9GBhzXMFjgcZ3FdR9w3bUMMTps5.jpg",
-  "Deadpool & Wolverine|2024": "/8cdWjvZQUExUUTzyp4t6EDMubfO.jpg",
-  "Captain America: Brave New World|2025": "/pzIddUEMWhWzfvLI3TwxUG2wGoi.jpg",
-  "Thunderbolts*|2025": "/hqcexYHbiTBfDIdDWxrxPtVndBX.jpg",
-  "The Fantastic Four: First Steps|2025": "/nf5qaSEvyYSNeFH0YhSs5EsBLX9.jpg",
-  "Spider-Man: Brand New Day|2026": "/9JCQtDCSpPR2ld55yNlEg1VwcQo.jpg",
-  "Avengers: Doomsday|2026": "/cWXtJhrlruF8CeYuaBGE8vdj3Q9.jpg"
-};
-const TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p/w500";
-function posterUrl(title,year){const key=title+"|"+year;return POSTER_MAP[key]?`${TMDB_IMAGE_BASE}${POSTER_MAP[key]}`:null;}
+  <!-- =========================================================
+       ADD CUSTOM ENTRY MODAL
+       ========================================================= -->
+  <div id="addModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="addModalTitle" hidden>
+    <div class="modal-dialog add-dialog">
+      <button class="modal-close" id="closeAddBtn" type="button" aria-label="Close modal">×</button>
+      <div class="add-header">
+        <div class="section-kicker">MULTIVERSE EXPANSION</div>
+        <h2 id="addModalTitle" class="section-title">ADD <span class="text-crimson">ENTRY</span></h2>
+      </div>
 
-const series = [
-["WandaVision","2021","Very useful before Doctor Strange in the Multiverse of Madness."],
-["The Falcon and the Winter Soldier","2021","Follows Sam Wilson and the next Captain America."],
-["Loki — Season 1","2021","Key multiverse and timeline story."],
-["What If...?","2021–2024","Animated alternate-universe stories."],
-["Hawkeye","2021","Continues the story of Clint Barton."],
-["Moon Knight","2022","A supernatural corner of the MCU."],
-["Ms. Marvel","2022","Useful background for The Marvels."],
-["She-Hulk: Attorney at Law","2022","More MCU character and world-building."],
-["Secret Invasion","2023","Continues the Skrull storyline."],
-["Loki — Season 2","2023","Important continuation of Loki's multiverse story."],
-["Echo","2024","Street-level story connected to Daredevil."],
-["Agatha All Along","2024","Continues threads from WandaVision."],
-["Your Friendly Neighborhood Spider-Man","2025","Animated alternate Spider-Man story."],
-["Daredevil: Born Again","2025","Street-level Marvel story."],
-["The Guardians of the Galaxy Holiday Special","2022","Short special between Guardians films."]
-].map((x,i)=>({id:"s"+i,title:x[0],year:x[1],description:x[2]}));
-const seriesInfo=[[9,35],[6,48],[6,48],[26,30],[6,45],[6,50],[6,45],[9,30],[6,45],[6,48],[5,40],[9,40],[10,25],[9,45],[1,42]];
-series.forEach((s,i)=>{s.episodes=seriesInfo[i][0];s.episodeMinutes=seriesInfo[i][1];});
+      <div class="tmdb-search-box">
+        <span class="spec-label">QUICK FILL FROM TMDB (OPTIONAL)</span>
+        <div class="tmdb-search-row">
+          <input type="search" id="tmdbSearchInput" placeholder="Search movie or TV show on TMDB..." autocomplete="off" />
+          <button type="button" id="tmdbSearchBtn" class="btn-secondary btn-sm">SEARCH</button>
+        </div>
+        <div id="tmdbSearchStatus" class="tmdb-search-status" aria-live="polite"></div>
+        <div id="tmdbSearchResults" class="tmdb-search-results" hidden></div>
+      </div>
 
-const POSTER_CACHE_KEY="marvel-tracker-poster-cache-v2";
-const posterCache=JSON.parse(localStorage.getItem(POSTER_CACHE_KEY)||"{}");
-const LOCAL_KEY="marvel-tracker-progress-v1";
-let progress=JSON.parse(localStorage.getItem(LOCAL_KEY)||"{}");
-const DEFAULT_WATCHED_IDS=[];
-let currentTab="movies",auth=null,db=null,user=null,cloudReady=false,cloudLoading=false,watchlistUnsub=null;
-let GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,getFirestore,doc,getDoc,setDoc,onSnapshot;
-let watchlistSync=null;
-const REGION_KEY="marvel-tracker-region-v1";
-const regionSelect=document.getElementById("region");
-regionSelect.value=localStorage.getItem(REGION_KEY)||"np";
-regionSelect.addEventListener("change",()=>{localStorage.setItem(REGION_KEY,regionSelect.value);render();});
-const firebaseConfig = {
-  apiKey: "AIzaSyATfpGBFeYj0-CzFn5SC2MxzW87E89FqVk",
-  authDomain: "marvel-tracker-3d514.firebaseapp.com",
-  projectId: "marvel-tracker-3d514",
-  storageBucket: "marvel-tracker-3d514.firebasestorage.app",
-  messagingSenderId: "180876401428",
-  appId: "1:180876401428:web:0038862a81fce9e4ba8001"
-};
-const configured = firebaseConfig.apiKey!=="PASTE_API_KEY" && firebaseConfig.projectId!=="PASTE_PROJECT_ID";
-if(configured){
-  try{
-    const [appSdk,authSdk,storeSdk]=await Promise.all([import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")]);
-    const app=appSdk.initializeApp(firebaseConfig);
-    auth=authSdk.getAuth(app);db=storeSdk.getFirestore(app);
-    ({GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}=authSdk);
-    ({doc,getDoc,setDoc,onSnapshot}=storeSdk);
-    watchlistSync=new WatchlistSync({
-      storage:localStorage,
-      write:(uid,changes)=>setDoc(doc(db,"users",uid,"data","watchlist"),{progress:changes,updatedAt:new Date().toISOString()},{merge:true}),
-      onError:e=>{console.error(e);toast("Saved here; cloud sync pending");}
-    });
-    onAuthStateChanged(auth,async u=>{
-      try{
-        const previousUser=user;
-        const previousProgress=progress;
-        const accountChanged=(previousUser?previousUser.uid:null)!==(u?u.uid:null);
-        if(accountChanged){
-          if(previousUser)watchlistSync.saveLocalProgress(previousUser.uid,progress);
-          progress={};
-          render();
-        }
-        cloudReady=false;
-        user=u;
-        watchlistSync.setUser(u?u.uid:null);
-        if(u){
-          cloudLoading=true;
-          const ref=doc(db,"users",u.uid,"data","watchlist");
-          // Clean up any previous listener
-          if(watchlistUnsub){watchlistUnsub();watchlistUnsub=null;}
-          // Real-time listener: cloud is source of truth
-          watchlistUnsub=onSnapshot(ref,{includeMetadataChanges:true},async(snap)=>{
-            try{
-              if(!user||user.uid!==u.uid)return;
-              const cloudData=snap.exists()?snap.data():{};
-              const serverProgress=watchlistSync.applyServerSnapshot(u.uid,{
-                documentExists:snap.exists(),
-                progress:cloudData.progress,
-                localProgress:accountChanged?previousProgress:progress,
-                fromCache:snap.metadata.fromCache,
-                hasPendingWrites:snap.metadata.hasPendingWrites
-              });
-              if(serverProgress===null){
-                cloudReady=false;
-                cloudLoading=true;
-                return;
-              }
-              progress=serverProgress;
-              persistLocal();
-              cloudReady=true;cloudLoading=false;
-              void watchlistSync.flush();
-              document.getElementById("userLabel").textContent=u.email||"Google account connected";
-              document.getElementById("googleBtn").textContent="Disconnect";
-              toast("Google sync connected");
-              render();
-            }catch(e){
-              console.error(e);
-              cloudLoading=false;
-              toast("Cloud sync error; using local storage");
-            }
-          },(err)=>{
-            console.error(err);
-            cloudReady=false;
-            cloudLoading=false;
-            toast("Cloud sync error; using local storage");
-          });
-        }else{
-          // Sign out — clean up listener
-          if(watchlistUnsub){watchlistUnsub();watchlistUnsub=null;}
-          cloudReady=false;cloudLoading=false;
-          document.getElementById("userLabel").textContent="Progress saved on this device";
-          document.getElementById("googleBtn").textContent="Connect Google sync";
-          render();
-        }
-      }catch(e){
-        console.error(e);
-        cloudLoading=false;
-        toast("Cloud sync error; using local storage");
-      }
-    });
-  }catch(e){console.error(e);toast("Firebase setup needs checking");}
-}
-document.getElementById("googleBtn").addEventListener("click",async()=>{
-  if(!configured){alert("Google sync is not configured yet. Follow the Firebase setup steps in README.md, then add your Firebase web config to this page.");return;}
-  try{if(user)await signOut(auth);else await signInWithPopup(auth,new GoogleAuthProvider());}catch(e){alert("Google sign-in error: "+e.message);}
-});
-function persistLocal(){
-  localStorage.setItem(LOCAL_KEY,JSON.stringify(progress));
-  if(user&&watchlistSync)watchlistSync.saveLocalProgress(user.uid,progress);
-}
-function queueSave(id){
-  persistLocal();
-  if(!user||!db||!watchlistSync)return;
-  watchlistSync.recordChange(id,progress[id]);
-  if(cloudReady&&!cloudLoading)void watchlistSync.flush();
-}
-function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),1900);}
-function isDone(id){return progress[id]!==undefined?!!progress[id]:DEFAULT_WATCHED_IDS.includes(id)}
-function render(){
-  const total=movies.length,done=movies.filter(m=>isDone(m.id)).length;
-  const known=movies.filter(m=>m.runtime).reduce((a,m)=>a+m.runtime,0),watchedMinutes=movies.filter(m=>isDone(m.id)&&m.runtime).reduce((a,m)=>a+m.runtime,0);
-  document.getElementById("totalRuntime").textContent=formatMinutes(known);
-  document.getElementById("runtimeSub").textContent=`${formatMinutes(watchedMinutes)} watched · ${formatMinutes(known-watchedMinutes)} remaining · excludes titles without confirmed runtime`;
-  document.getElementById("progressText").textContent=`${done} / ${total}`;
-  document.getElementById("watchedCount").textContent=done;
-  document.getElementById("remainingCount").textContent=total-done;
-  document.getElementById("progressBar").style.width=(done/total*100)+"%";
-  const phaseSel=document.getElementById("phaseFilter");
-  const old=phaseSel.value;
-  if(currentTab==="movies"){
-    phaseSel.innerHTML='<option value="all">All phases</option>'+[...new Set(movies.map(m=>m.phase))].map(p=>`<option>${p}</option>`).join("");
-  }else{phaseSel.innerHTML='<option value="all">All categories</option>';}
-  if([...phaseSel.options].some(o=>o.value===old))phaseSel.value=old;
-  const q=document.getElementById("search").value.toLowerCase(),phase=phaseSel.value,status=document.getElementById("statusFilter").value;
-  const content=document.getElementById("content");
-  if(currentTab==="movies"){
-    const filtered=movies.filter(m=>(m.title+" "+m.year+" "+m.phase).toLowerCase().includes(q)&&(phase==="all"||m.phase===phase)&&(status==="all"||(status==="watched"?isDone(m.id):!isDone(m.id))));
-    content.innerHTML="";
-    const groups=[...new Set(filtered.map(m=>m.phase))];
-    if(!filtered.length){content.innerHTML='<div class="empty">No movies match your filters.</div>';return;}
-    groups.forEach(p=>{
-      const group=filtered.filter(m=>m.phase===p),head=document.createElement("div");head.className="section-head";
-      head.innerHTML=`<h2>${p}</h2><span>${group.filter(m=>isDone(m.id)).length} of ${group.length} shown watched</span>`;content.append(head);
-      const grid=document.createElement("div");grid.className="grid";
-      group.forEach(m=>grid.append(movieCard(m)));content.append(grid);
-    });
-  }else{
-    const filtered=series.filter(s=>(s.title+" "+s.year+" "+s.description).toLowerCase().includes(q)&&(status==="all"||(status==="watched"?isDone(s.id):!isDone(s.id))));
-    content.innerHTML='<div class="section-head"><h2>Series & specials</h2><span>Optional extended viewing</span></div>';
-    const grid=document.createElement("div");grid.className="grid";
-    if(!filtered.length)grid.innerHTML='<div class="empty">No series match your filters.</div>';
-    filtered.forEach(s=>grid.append(seriesCard(s)));content.append(grid);
-  }
-  renderPhaseProgress();
-  loadVisiblePosters();
-}
+      <form id="addEntryForm" class="add-form">
+        <div class="form-row">
+          <label class="form-field">
+            <span>TITLE *</span>
+            <input type="text" id="newTitle" required placeholder="e.g. Spider-Man: Across the Spider-Verse" />
+          </label>
+        </div>
 
-function renderPhaseProgress(){
-  const phases=["Phase 1","Phase 2","Phase 3","Phase 4","Phase 5","Phase 6"];
-  const container=document.getElementById("phaseProgress");
-  container.innerHTML="";
-  phases.forEach(phase=>{
-    const phaseMovies=movies.filter(m=>m.phase===phase);
-    const watched=phaseMovies.filter(m=>isDone(m.id)).length;
-    const total=phaseMovies.length;
-    const pct=total?Math.round(watched/total*100):0;
-    const row=document.createElement("div");row.className="phase-row";
-    row.innerHTML=`<div class="phase-info"><div class="phase-name">${phase}</div><div class="phase-count">${watched} of ${total}</div></div><div class="phase-bar"><div class="phase-bar-fill" style="width:${pct}%"></div></div>`;
-    container.appendChild(row);
-  });
-}
+        <div class="form-grid-2">
+          <label class="form-field">
+            <span>YEAR *</span>
+            <input type="number" id="newYear" required min="1980" max="2035" value="2025" />
+          </label>
+          <label class="form-field">
+            <span>RUNTIME (MIN)</span>
+            <input type="number" id="newRuntime" min="15" max="1500" value="125" />
+          </label>
+        </div>
 
-const posterInFlight=new Set();
-function loadVisiblePosters(){
-  const nodes=[...document.querySelectorAll(".poster[data-poster-title]")];
-  for(const el of nodes){
-    const title=el.dataset.posterTitle,year=el.dataset.posterYear,key=title+"|"+year;
-    const url=posterUrl(title,year);
-    if(!url){continue;} // no verified poster for this title; leave initials fallback
-    if(posterCache[key]){applyPoster(el,posterCache[key]);continue;}
-    if(posterInFlight.has(key))continue;
-    posterInFlight.add(key);el.classList.add("loading");
-    const img=new Image();img.referrerPolicy="no-referrer";img.onload=()=>{posterCache[key]=url;localStorage.setItem(POSTER_CACHE_KEY,JSON.stringify(posterCache));applyPoster(el,url);posterInFlight.delete(key);el.classList.remove("loading");};img.onerror=()=>{console.info("Poster unavailable for",title);posterInFlight.delete(key);el.classList.remove("loading");};img.src=url;
-  }
-}
-function applyPoster(el,src){
-  if(!el.isConnected)return;if(el.querySelector("img"))return;const img=document.createElement("img");img.src=src;img.alt=el.dataset.posterTitle+" poster";img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";img.onerror=()=>img.remove();el.prepend(img);const fb=el.querySelector(".poster-fallback");if(fb)fb.style.display="none";
-}
-function formatMinutes(min){if(!min)return "TBA";const h=Math.floor(min/60),m=min%60;return h?`${h}h ${m}m`:`${m}m`;}
-function openModal(item){
-  const done=isDone(item.id);
-  const posterSrc=posterUrl(item.title,item.year);
-  document.getElementById("modalTitle").textContent=item.title;
-  const posterEl=document.getElementById("modalPoster");
-  posterEl.src=posterSrc||"";
-  posterEl.alt=item.title+" poster";
-  posterEl.style.display=posterSrc?"block":"none";
-  const parts=[item.year,item.phase||(item.id.startsWith("s")?"SERIES / SPECIAL":"")];
-  if(item.runtime)parts.push(formatMinutes(item.runtime));
-  else if(item.episodes)parts.push(item.episodes+" episodes");
-  document.getElementById("modalMeta").innerHTML=parts.map(p=>`<span>${p}</span>`).join(" · ");
-  const desc=item.description||"";
-  document.getElementById("modalDesc").textContent=desc;
-  document.getElementById("modalDesc").style.display=desc?"block":"none";
-  const watchBtn=document.getElementById("modalWatchBtn");
-  watchBtn.textContent=done?"Mark not watched":"Mark watched";
-  watchBtn.className="btn modal-btn"+(done?" btn-primary-outline":"");
-  watchBtn.onclick=(e)=>{e.stopPropagation();progress[item.id]=!isDone(item.id);persistLocal();queueSave(item.id);render();document.getElementById("modalWatchBtn").textContent=isDone(item.id)?"Mark not watched":"Mark watched";document.getElementById("modalWatchBtn").className="btn modal-btn"+(isDone(item.id)?" btn-primary-outline":"");};
-  document.getElementById("modalWatchLink").href=watchSearch(item.title);
-  document.getElementById("modalBackdrop").classList.add("visible");
-  document.body.style.overflow="hidden";
-}
-function closeModal(){
-  document.getElementById("modalBackdrop").classList.remove("visible");
-  document.body.style.overflow="";
-}
-function watchSearch(title){
-  const region=regionSelect.value;
-  if(region==="np") return `https://www.google.com/search?q=${encodeURIComponent(title+" watch online streaming Nepal Netflix Prime Video")}`;
-  return `https://www.justwatch.com/${region}/search?q=${encodeURIComponent(title)}`;
-}
-function watchLabel(){return regionSelect.options[regionSelect.selectedIndex].text;}
-function movieCard(m){
-  const card=document.createElement("article");card.className="movie"+(isDone(m.id)?" done":"");
-  const initials=m.title.split(/[\s:]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
-  const runtime=m.runtime?formatMinutes(m.runtime):"Runtime TBA";
-  card.innerHTML=`<div class="poster" data-poster-title="${m.title.replaceAll("&","&amp;").replaceAll("\"","&quot;")}" data-poster-year="${m.year}" aria-label="${m.title} poster"><span class="poster-fallback">${initials}</span></div><div class="info"><div class="phase">${m.phase}</div><h3>${m.title}</h3><div class="meta">${m.year} · ${isDone(m.id)?"Watched":"Not watched"}</div><div class="details"><span class="pill">⏱ ${runtime}</span><span class="pill">${m.year} release</span></div><a class="watch-link" href="${watchSearch(m.title)}" target="_blank" rel="noopener">▶ Find where to watch · ${watchLabel()}</a></div><button class="check" aria-label="${isDone(m.id)?"Mark not watched":"Mark watched"}" title="${isDone(m.id)?"Mark not watched":"Mark watched"}">${isDone(m.id)?"✓":"✓"}</button>`;
-  const btn=card.querySelector("button");btn.addEventListener("click",(e)=>{e.stopPropagation();progress[m.id]=!isDone(m.id);queueSave(m.id);render();});
-  const link=card.querySelector(".watch-link");link.addEventListener("click",(e)=>e.stopPropagation());
-  card.addEventListener("click",()=>openModal(m));
-  return card;
-}
-function seriesCard(s){
-  const card=document.createElement("article");card.className="movie"+(isDone(s.id)?" done":"");
-  const initials=s.title.split(/[\s:]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
-  card.innerHTML=`<div class="poster" style="--poster:#35446b" data-poster-title="${s.title.replaceAll("&","&amp;").replaceAll("\"","&quot;")}" data-poster-year="${s.year}" aria-label="${s.title} poster"><span class="poster-fallback">${initials}</span></div><div class="info"><div class="phase">SERIES / SPECIAL</div><h3>${s.title}</h3><div class="meta">${s.year} · ${isDone(s.id)?"Watched":"Not watched"}</div><div class="details"><span class="pill">${s.episodes} episodes</span><span class="pill">~${s.episodeMinutes} min / episode</span></div><div class="meta">${s.description}</div><a class="watch-link" href="${watchSearch(s.title)}" target="_blank" rel="noopener">▶ Find where to watch · ${watchLabel()}</a></div><button class="check" aria-label="${isDone(s.id)?"Mark not watched":"Mark watched"}">${isDone(s.id)?"✓":"✓"}</button>`;
-  const btn=card.querySelector("button");btn.addEventListener("click",(e)=>{e.stopPropagation();progress[s.id]=!isDone(s.id);queueSave(s.id);render();});
-  const link=card.querySelector(".watch-link");link.addEventListener("click",(e)=>e.stopPropagation());
-  card.addEventListener("click",()=>openModal(s));
-  return card;
-}
-document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{currentTab=b.dataset.tab;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("phaseFilter").value="all";document.getElementById("statusFilter").value="all";render();}));
-["search","phaseFilter","statusFilter"].forEach(id=>document.getElementById(id).addEventListener(id==="search"?"input":"change",render));
-document.getElementById("modalClose").addEventListener("click",closeModal);
-document.getElementById("modalBackdrop").addEventListener("click",(e)=>{if(e.target===document.getElementById("modalBackdrop"))closeModal();});
-document.addEventListener("keydown",(e)=>{if(e.key==="Escape")closeModal();});
-render();
-</script>
+        <div class="form-grid-3">
+          <label class="form-field">
+            <span>FORMAT</span>
+            <select id="newType">
+              <option value="movie">Movie</option>
+              <option value="series">Series</option>
+            </select>
+          </label>
+          <label class="form-field">
+            <span>PHASE</span>
+            <select id="newPhase">
+              <option value="1">Phase 1</option>
+              <option value="2">Phase 2</option>
+              <option value="3">Phase 3</option>
+              <option value="4">Phase 4</option>
+              <option value="5">Phase 5</option>
+              <option value="6" selected>Phase 6</option>
+            </select>
+          </label>
+          <label class="form-field">
+            <span>ACCENT COLOR</span>
+            <input type="color" id="newColor" value="#ed1d24" class="color-input" />
+          </label>
+        </div>
+
+        <label class="form-field">
+          <span>KEY HEROES</span>
+          <input type="text" id="newHeroes" placeholder="e.g. Miles Morales, Gwen Stacy" />
+        </label>
+
+        <label class="form-field">
+          <span>SYNOPSIS</span>
+          <textarea id="newSynopsis" rows="3" placeholder="Brief spoiler-free mission briefing..."></textarea>
+        </label>
+
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" id="cancelAddBtn">CANCEL</button>
+          <button type="submit" class="btn-primary">
+            <span class="btn-glow"></span>
+            DEPLOY TO SLATE
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PORTAL ROULETTE OVERLAY
+       ========================================================= -->
+  <div id="portalOverlay" class="portal-overlay" hidden aria-live="polite">
+    <div class="portal-ring"></div>
+    <div class="portal-ring inner"></div>
+    <div class="portal-text">SCANNING MULTIVERSE...</div>
+  </div>
+
+  <!-- =========================================================
+       INFINITY SNAP FLASH OVERLAY
+       ========================================================= -->
+  <div id="snapFlash" class="snap-flash" aria-hidden="true"></div>
+
+  <!-- =========================================================
+       TOAST NOTIFICATION CONTAINER
+       ========================================================= -->
+  <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+  <main class="credits-page" id="creditsPage" aria-labelledby="creditsPageTitle">
+    <div class="credits-shell container">
+      <header class="credits-hero">
+        <p class="credits-kicker"><span aria-hidden="true">✦</span> ARCHIVE RECORD // PROJECT CREDITS</p>
+        <h1 id="creditsPageTitle" class="credits-title">
+          CREDITS
+          <span>&amp; ACKNOWLEDGEMENTS</span>
+        </h1>
+        <p class="credits-intro">Every journey has its sources. Here’s the story, the people, and the services behind this independent watchlist archive.</p>
+        <a class="credits-home-link" href="#/">
+          <span aria-hidden="true">←</span> BACK TO HOME
+        </a>
+      </header>
+
+      <div class="credits-grid">
+        <section class="credits-card" aria-labelledby="creditsAboutTitle">
+          <p class="credits-card-kicker">01 // THE MISSION</p>
+          <h2 id="creditsAboutTitle">About Marvel Tracker</h2>
+          <p>Marvel Tracker is an independent fan-made watchlist for exploring Marvel Cinematic Universe titles, following phase and timeline groupings, and keeping track of your viewing progress.</p>
+        </section>
+
+        <section class="credits-card" aria-labelledby="creditsCreatorTitle">
+          <p class="credits-card-kicker">02 // THE CREATOR</p>
+          <h2 id="creditsCreatorTitle">Made with passion by</h2>
+          <p class="credits-creator-name">Sujal Karki</p>
+          <a class="credits-external-link" href="https://github.com/nbkc5288-bit/marvel-tracker" target="_blank" rel="noopener noreferrer">
+            Project repository on GitHub <span aria-hidden="true">↗</span>
+          </a>
+        </section>
+
+        <section class="credits-card" aria-labelledby="creditsTmdbTitle">
+          <p class="credits-card-kicker">03 // MEDIA METADATA</p>
+          <h2 id="creditsTmdbTitle">TMDB</h2>
+          <p><a class="credits-external-link" href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">The Movie Database (TMDB) <span aria-hidden="true">↗</span></a> supplies movie and television metadata, posters, and related information where available.</p>
+          <p class="credits-required-disclaimer">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+        </section>
+
+        <section class="credits-card" aria-labelledby="creditsMarvelTitle">
+          <p class="credits-card-kicker">04 // RIGHTS &amp; ACKNOWLEDGEMENTS</p>
+          <h2 id="creditsMarvelTitle">Marvel &amp; Disney</h2>
+          <p>Marvel-related characters, titles, and marks remain the intellectual property of Marvel and their respective rights holders. Marvel and Disney names and trademarks belong to their respective owners.</p>
+          <p>This is an unofficial fan-made project. It is not affiliated with, endorsed by, or sponsored by Marvel or Disney.</p>
+        </section>
+
+        <section class="credits-card credits-card-wide" aria-labelledby="creditsTechnologyTitle">
+          <p class="credits-card-kicker">05 // TOOLS &amp; SERVICES</p>
+          <h2 id="creditsTechnologyTitle">Technology &amp; open-source acknowledgements</h2>
+          <div class="credits-tech-grid">
+            <div class="credits-tech-item">
+              <span>FOUNDATION</span>
+              <strong>HTML · CSS · JavaScript</strong>
+              <p>Native browser technologies; no UI framework.</p>
+            </div>
+            <div class="credits-tech-item">
+              <span>SYNC</span>
+              <strong>Firebase Authentication &amp; Firestore</strong>
+              <p>Firebase JavaScript SDK v10.12.2, loaded from Google’s CDN.</p>
+            </div>
+            <div class="credits-tech-item">
+              <span>HOSTING</span>
+              <strong>Vercel</strong>
+              <p>Static site hosting and the project’s TMDB API proxy.</p>
+            </div>
+            <div class="credits-tech-item">
+              <span>TYPE</span>
+              <strong>Google Fonts</strong>
+              <p>Anton, Bebas Neue, Inter, and Rajdhani.</p>
+            </div>
+            <div class="credits-tech-item">
+              <span>MEDIA SOURCES</span>
+              <strong>TMDB &amp; Wikipedia</strong>
+              <p>TMDB API metadata and a Wikipedia page-image fallback.</p>
+            </div>
+          </div>
+          <p class="credits-open-source-note">No package manifest or separately bundled third-party UI library is present in this project. The interface uses browser APIs and inline SVG alongside the services and SDK credited above.</p>
+        </section>
+
+        <section class="credits-card credits-card-wide" aria-labelledby="creditsDataTitle">
+          <p class="credits-card-kicker">06 // DATA NOTES</p>
+          <h2 id="creditsDataTitle">Privacy &amp; data handling</h2>
+          <p>Watch progress is stored in this browser. If you connect Google Sync, watch progress is synchronized to Firebase Firestore for your signed-in account. Ratings, notes, priorities, custom entries, and cached media details remain in browser storage.</p>
+          <p>When features are used, the app can request metadata and posters from TMDB through its API endpoint and use Wikipedia’s public page-image API as a poster fallback. This note describes the current app behavior; it is not a privacy or security guarantee.</p>
+        </section>
+      </div>
+
+      <div class="credits-page-footer">
+        <p>© <span id="creditsYear" data-current-year>2026</span> Marvel Tracker. Independent fan-made project.</p>
+        <a class="credits-home-link" href="#/">BACK TO HOME <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="siteFooter" aria-labelledby="footerBrandTitle">
+    <div class="footer-inner container">
+      <section class="footer-brand" aria-label="Marvel Tracker">
+        <a class="footer-brand-lockup" href="#/" aria-label="Marvel Tracker home">
+          <span class="footer-brand-mark" aria-hidden="true">M</span>
+          <span class="footer-brand-name" id="footerBrandTitle">MARVEL <span>TRACKER</span></span>
+        </a>
+        <p class="footer-tagline">Your journey through the Marvel Cinematic Universe.</p>
+        <p class="footer-description">Keep your watch progress, explore the timeline, and chart every mission across the multiverse.</p>
+        <button class="footer-back-top" id="footerBackToTop" type="button">
+          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M8 13V3M4 7l4-4 4 4"></path>
+          </svg>
+          BACK TO TOP
+        </button>
+      </section>
+
+      <nav class="footer-column footer-navigation" aria-label="Footer navigation">
+        <h2 class="footer-heading">EXPLORE</h2>
+        <a class="footer-link" href="#/">Home</a>
+        <a class="footer-link" href="#/tracker">My Tracker</a>
+        <a class="footer-link" href="#gauntlet">Infinity Gauntlet</a>
+        <a class="footer-link footer-credits-link" href="#/credits">Credits &amp; Acknowledgements</a>
+      </nav>
+
+      <section class="footer-column footer-archive" aria-labelledby="footerActionsHeading">
+        <h2 class="footer-heading" id="footerActionsHeading">ARCHIVE ACTIONS</h2>
+        <div class="footer-actions" aria-label="Watchlist data actions">
+          <button id="exportDataBtn" class="hud-util-btn" type="button">EXPORT JSON</button>
+          <button id="importDataBtn" class="hud-util-btn" type="button" aria-controls="importDataInput">IMPORT JSON</button>
+          <input id="importDataInput" type="file" accept="application/json" hidden />
+          <button id="resetProgressBtn" class="hud-util-btn danger" type="button">RESET LOGS</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="footer-legal container">
+      <p class="footer-copyright">© <span id="footerYear" data-current-year>2026</span> Marvel Tracker · Unofficial fan project.</p>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="tmdb-map.js"></script>
+  <script src="hardening.js"></script>
+  <script src="tracker-intro.js"></script>
+  <script src="app.js"></script>
+  <script type="module" src="firebase-sync.js"></script>
 </body>
 </html>

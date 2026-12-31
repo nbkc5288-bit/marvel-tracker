@@ -54,6 +54,20 @@ export class WatchlistSync {
     this.persistQueue(this.uid);
   }
 
+  recordChanges(changes) {
+    if (!this.uid || !changes || typeof changes !== "object" || Array.isArray(changes)) return 0;
+    const queue = this.getQueue(this.uid);
+    let count = 0;
+    for (const [id, value] of Object.entries(changes)) {
+      if (TITLE_ID_PATTERN.test(id) && typeof value === "boolean") {
+        queue[id] = value;
+        count++;
+      }
+    }
+    if (count > 0) this.persistQueue(this.uid);
+    return count;
+  }
+
   applyServerSnapshot(uid, { documentExists, progress, localProgress, fromCache, hasPendingWrites }) {
     if (!uid || uid !== this.uid) return null;
     if (fromCache || hasPendingWrites) {

@@ -1,0 +1,12 @@
+# Exclude local backups, temporary files, and tests from Vercel deployments
+marvel-tracker/_backup_pre_perf_sync
+marvel-tracker/_backup_pre_tmdb
+marvel-tracker/_backup_pre_hardening
+marvel-tracker/temp_check.js
+marvel-tracker/index.html.bak
+marvel-tracker/index.html.pre-antigravity.bak
+marvel-tracker/tests
+validate.js
+.env
+.env.local
+.env.*.local

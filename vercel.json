@@ -1,7 +1,17 @@
 {
   "version": 2,
   "routes": [
+    { "src": "^/api/tmdb$", "dest": "/api/tmdb.js" },
+    { "src": "^/api/(.*)$", "dest": "/api/$1" },
     { "src": "/watchlist-sync\\.mjs$", "dest": "/marvel-tracker/watchlist-sync.mjs" },
+    { "src": "/firebase-sync\\.js$", "dest": "/marvel-tracker/firebase-sync.js" },
+    { "src": "/tmdb-map\\.js$", "dest": "/marvel-tracker/tmdb-map.js" },
+    { "src": "/hardening\\.js$", "dest": "/marvel-tracker/hardening.js" },
+    { "src": "/tracker-intro\\.js$", "dest": "/marvel-tracker/tracker-intro.js" },
+    { "src": "/app\\.js$", "dest": "/marvel-tracker/app.js" },
+    { "src": "/data\\.js$", "dest": "/marvel-tracker/data.js" },
+    { "src": "/styles\\.css$", "dest": "/marvel-tracker/styles.css" },
+    { "src": "/assets/(.*)$", "dest": "/marvel-tracker/assets/$1" },
     { "src": "/(.*)", "dest": "/marvel-tracker/index.html" }
   ]
 }
