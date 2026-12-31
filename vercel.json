@@ -12,6 +12,7 @@
     { "src": "/data\\.js$", "dest": "/marvel-tracker/data.js" },
     { "src": "/styles\\.css$", "dest": "/marvel-tracker/styles.css" },
     { "src": "/assets/(.*)$", "dest": "/marvel-tracker/assets/$1" },
+    { "src": "/favicon\\.png$", "dest": "/marvel-tracker/favicon.png" },
     { "src": "/(.*)", "dest": "/marvel-tracker/index.html" }
   ]
 }
